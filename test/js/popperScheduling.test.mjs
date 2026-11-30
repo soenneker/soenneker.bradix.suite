@@ -70,6 +70,31 @@ test('popper coalesces observer bursts and never overlaps positioning computatio
   assert.equal(env.content.style.getPropertyValue("--bradix-popper-left"), "30px");
 });
 
+test('position updates reuse middleware and remeasure matching collision boundaries', async t => {
+  const env = fixture(t);
+  async function update() {
+    const frame = env.runFrame();
+    const index = env.computations.length - 1;
+    const middleware = env.computations[index].options.middleware;
+    env.result(index);
+    await frame;
+    return middleware;
+  }
+
+  const first = await update();
+  env.observers[0].callback();
+  assert.equal(await update(), first);
+
+  let boundary = {};
+  document.querySelectorAll = () => [boundary];
+  popper.updatePopperContent(env.content, null, { collisionBoundarySelector: '.boundary' });
+  const configured = await update();
+  assert.equal(configured[1].boundary[0], boundary);
+  boundary = {};
+  env.observers[0].callback();
+  assert.equal((await update())[1].boundary[0], boundary);
+});
+
 test('option updates invalidate an in-flight position and render the new placement', async t => {
   const env = fixture(t);
   const first = env.runFrame();

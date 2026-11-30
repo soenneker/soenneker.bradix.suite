@@ -140,3 +140,46 @@ test('release waits for an in-flight move then commits the release coordinate', 
   assert.deepEqual(env.calls.at(-2), ['HandlePointerMove', .9, .1]);
   assert.equal(env.frames.size, 0);
 });
+
+test('slider thumb measurements precede writes and refresh when thumbs are replaced', t => {
+  let onMutation, onResize;
+  const observed = new Set();
+  globalThis.ResizeObserver = class {
+    constructor(callback) { onResize = callback; }
+    observe(node) { observed.add(node); }
+    disconnect() { observed.clear(); }
+  };
+  globalThis.MutationObserver = class {
+    constructor(callback) { onMutation = callback; }
+    observe() {}
+    disconnect() {}
+  };
+  const work = [];
+  function thumb(label) {
+    const properties = new Map([['--bradix-slider-thumb-percent', '25']]);
+    return {
+      parentElement: { style: {
+        getPropertyValue: key => properties.get(key) ?? '',
+        setProperty(key, value) { work.push('write ' + label); properties.set(key, value); }
+      } },
+      getAttribute: () => 'horizontal',
+      getBoundingClientRect() { work.push('read ' + label); return { width: 20 }; }
+    };
+  }
+  const a = thumb('a'), b = thumb('b'), c = thumb('c');
+  let thumbs = [a, b], queries = 0;
+  const element = Object.assign(target(), { querySelectorAll() { queries++; return thumbs; } });
+  registerSliderPointerBridge(element, {});
+  t.after(() => unregisterSliderPointerBridge(element));
+  assert.deepEqual(work, ['read a', 'read b', 'write a', 'write b']);
+  work.length = 0;
+  onResize();
+  onMutation([{ type: 'attributes', attributeName: 'aria-valuenow' }]);
+  assert.equal(queries, 1);
+  assert.deepEqual(work, ['read a', 'read b', 'read a', 'read b']);
+  thumbs = [c];
+  work.length = 0;
+  onMutation([{ type: 'childList' }]);
+  assert.deepEqual(observed, new Set([element, c]));
+  assert.deepEqual(work, ['read c', 'write c']);
+});

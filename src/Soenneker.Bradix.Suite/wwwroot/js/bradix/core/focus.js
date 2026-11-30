@@ -32,6 +32,42 @@ export function getTabbableCandidates(container) {
   return nodes;
 }
 
+// Positive tab indices precede zero; equal indices keep their DOM order.
+export function getAdjacentTabTarget(trigger, backward) {
+  const doc = trigger.ownerDocument;
+  const root = doc.body;
+  if (trigger === root || !root.contains(trigger) ||
+      tabbableFilter.acceptNode(trigger) !== NodeFilter.FILTER_ACCEPT || !isVisibleTabTarget(trigger)) return null;
+
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, tabbableFilter);
+  const triggerRank = trigger.tabIndex || Infinity;
+  walker.currentNode = trigger;
+  for (let node = backward ? walker.previousNode() : walker.nextNode();
+       node && node !== root; node = backward ? walker.previousNode() : walker.nextNode()) {
+    if ((node.tabIndex || Infinity) === triggerRank && isVisibleTabTarget(node)) return node;
+  }
+
+  // Crossing a tabindex boundary can jump to either side of the trigger in DOM order.
+  walker.currentNode = root;
+  let target = null;
+  let targetRank = backward ? -Infinity : Infinity;
+  for (let node; (node = walker.nextNode());) {
+    const rank = node.tabIndex || Infinity;
+    const closer = backward
+      ? rank < triggerRank && rank >= targetRank
+      : rank > triggerRank && (!target || rank < targetRank);
+    if (closer && isVisibleTabTarget(node)) {
+      target = node;
+      targetRank = rank;
+    }
+  }
+  return target;
+}
+
+function isVisibleTabTarget(element) {
+  return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
+}
+
 function isHidden(node, upTo) {
   if (getComputedStyle(node).visibility === "hidden") {
     return true;

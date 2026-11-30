@@ -1,5 +1,5 @@
 import { cssEscape } from "./core/dom.js";
-import { getTabbableCandidates } from "./core/focus.js";
+import { getAdjacentTabTarget } from "./core/focus.js";
 
 const selectItemAlignedPositionElements = new Map();
 const selectWindowDismissElements = new Map();
@@ -819,10 +819,6 @@ function positionSelectItemAligned(wrapper, content, viewport, trigger, valueNod
 
 export function focusSelectTabTarget(trigger, backward) {
   if (!trigger?.isConnected) return;
-  const candidates = getTabbableCandidates(trigger.ownerDocument.body)
-    .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden")
-    .sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
-  const index = candidates.indexOf(trigger);
-  const target = index < 0 ? null : candidates[index + (backward ? -1 : 1)];
+  const target = getAdjacentTabTarget(trigger, backward);
   (target || trigger).focus();
 }

@@ -56,10 +56,10 @@ function getCollisionBoundarySelectors(options) {
   return [...new Set(selectors)];
 }
 
-function getCollisionBoundary(options) {
+function getCollisionBoundary(selectors) {
   const boundary = [];
 
-  for (const selector of getCollisionBoundarySelectors(options)) {
+  for (const selector of selectors) {
     for (const element of document.querySelectorAll(selector)) {
       boundary.push(element);
     }
@@ -179,70 +179,14 @@ async function updateRegisteredPopperContent(content, handlers) {
   const arrowRect = handlers.arrow?.getBoundingClientRect?.() || null;
   const arrowWidth = arrowRect?.width || 0;
   const arrowHeight = arrowRect?.height || 0;
-  const collisionPadding = getCollisionPadding(options);
-  const collisionBoundary = getCollisionBoundary(options);
-  const resolvedCollisionBoundary = collisionBoundary;
-  const hasCollisionBoundaries = resolvedCollisionBoundary.length > 0;
-  let availableWidth = 0;
-  let availableHeight = 0;
-  let anchorWidth = 0;
-  let anchorHeight = 0;
-
-  const detectOverflowOptions = {
-    padding: collisionPadding,
-    rootBoundary: hasCollisionBoundaries ? "document" : "viewport",
-    altBoundary: false
-  };
-
-  if (hasCollisionBoundaries) {
-    detectOverflowOptions.boundary = resolvedCollisionBoundary;
+  const cached = handlers.positioning;
+  let positioning = cached;
+  if (!cached || cached.revision !== revision || cached.arrowWidth !== arrowWidth || cached.arrowHeight !== arrowHeight || cached.hasBoundarySelectors) {
+    positioning = buildPositioning(handlers, floating, options, arrowWidth, arrowHeight);
+    handlers.positioning = positioning;
   }
-
-  const flipOverflowOptions = {
-    ...detectOverflowOptions,
-    altBoundary: false
-  };
-
-  const middleware = [
-    floating.offset({
-      mainAxis: Number(options.sideOffset || 0) + arrowHeight,
-      alignmentAxis: Number(options.alignOffset || 0)
-    })
-  ];
-
-  if (options.avoidCollisions !== false) {
-    middleware.push(
-      floating.flip(flipOverflowOptions),
-      floating.shift({
-        mainAxis: true,
-        crossAxis: false,
-        limiter: options.sticky === "always" ? undefined : floating.limitShift(),
-        ...detectOverflowOptions
-      })
-    );
-  }
-
-  middleware.push(
-    floating.size({
-      ...detectOverflowOptions,
-      apply({ rects, availableWidth: width, availableHeight: height }) {
-        availableWidth = width;
-        availableHeight = height;
-        anchorWidth = rects.reference.width;
-        anchorHeight = rects.reference.height;
-      }
-    })
-  );
-
-  if (handlers.arrow) {
-    middleware.push(floating.arrow({ element: handlers.arrow, padding: Number(options.arrowPadding || 0) }));
-  }
-
-  middleware.push(transformOriginMiddleware(arrowWidth, arrowHeight));
-
-  if (options.hideWhenDetached === true) {
-    middleware.push(floating.hide({ strategy: "referenceHidden", ...detectOverflowOptions }));
-  }
+  const { middleware, size } = positioning;
+  size.availableWidth = size.availableHeight = size.anchorWidth = size.anchorHeight = 0;
 
   const position = await floating.computePosition(handlers.reference, handlers.content, {
     strategy: "fixed",
@@ -264,10 +208,10 @@ async function updateRegisteredPopperContent(content, handlers) {
     zIndex: contentZIndex && contentZIndex !== "auto" ? contentZIndex : null,
     left: position.x,
     top: position.y,
-    availableWidth,
-    availableHeight,
-    anchorWidth,
-    anchorHeight,
+    availableWidth: size.availableWidth,
+    availableHeight: size.availableHeight,
+    anchorWidth: size.anchorWidth,
+    anchorHeight: size.anchorHeight,
     arrowX: arrowData?.x ?? null,
     arrowY: arrowData?.y ?? null,
     shouldHideArrow: arrowData?.centerOffset !== 0,
@@ -303,6 +247,60 @@ async function updateRegisteredPopperContent(content, handlers) {
     nextPosition.zIndex
   );
   await handlers.callback;
+}
+
+function buildPositioning(handlers, floating, options, arrowWidth, arrowHeight) {
+  const selectors = getCollisionBoundarySelectors(options);
+  const boundary = getCollisionBoundary(selectors);
+  const detectOverflowOptions = {
+    padding: getCollisionPadding(options),
+    rootBoundary: boundary.length ? "document" : "viewport",
+    altBoundary: false
+  };
+  if (boundary.length) detectOverflowOptions.boundary = boundary;
+  const size = {};
+  const middleware = [
+    floating.offset({
+      mainAxis: Number(options.sideOffset || 0) + arrowHeight,
+      alignmentAxis: Number(options.alignOffset || 0)
+    })
+  ];
+
+  if (options.avoidCollisions !== false) {
+    middleware.push(
+      floating.flip(detectOverflowOptions),
+      floating.shift({
+        mainAxis: true,
+        crossAxis: false,
+        limiter: options.sticky === "always" ? undefined : floating.limitShift(),
+        ...detectOverflowOptions
+      })
+    );
+  }
+
+  middleware.push(
+    floating.size({
+      ...detectOverflowOptions,
+      apply({ rects, availableWidth: width, availableHeight: height }) {
+        size.availableWidth = width;
+        size.availableHeight = height;
+        size.anchorWidth = rects.reference.width;
+        size.anchorHeight = rects.reference.height;
+      }
+    })
+  );
+
+  if (handlers.arrow) {
+    middleware.push(floating.arrow({ element: handlers.arrow, padding: Number(options.arrowPadding || 0) }));
+  }
+
+  middleware.push(transformOriginMiddleware(arrowWidth, arrowHeight));
+
+  if (options.hideWhenDetached === true) {
+    middleware.push(floating.hide({ strategy: "referenceHidden", ...detectOverflowOptions }));
+  }
+
+  return { middleware, size, arrowWidth, arrowHeight, revision: handlers.revision, hasBoundarySelectors: selectors.length > 0 };
 }
 
 function applyPositionStyles(handlers) {

@@ -146,7 +146,15 @@ export function unregisterFocusGuards() {
 
 export function updateAccessibilityLayers(layers) {
   accessibilityLayers = layers;
-  for (const registration of hideOthersState.values()) applyHideOthers(registration);
+  let previousBody, liveRegions;
+  for (const registration of hideOthersState.values()) {
+    const body = registration.element.ownerDocument.body;
+    if (body !== previousBody) {
+      liveRegions = body.querySelectorAll("[aria-live]");
+      previousBody = body;
+    }
+    applyHideOthers(registration, liveRegions);
+  }
 }
 
 export function registerHideOthers(element, registrationId) {
@@ -168,10 +176,11 @@ function releaseHiddenElement(child) {
   hiddenElements.delete(child);
 }
 
-function applyHideOthers(registration) {
+function applyHideOthers(registration, liveRegions) {
   const { element, changed } = registration;
   const body = element.ownerDocument.body;
-  const targets = new Set([element, ...body.querySelectorAll("[aria-live]")]);
+  const targets = new Set(liveRegions ?? body.querySelectorAll("[aria-live]"));
+  targets.add(element);
   const layerIndex = accessibilityLayers.findIndex(layer => layer === element || layer.contains(element) || element.contains(layer));
   if (layerIndex >= 0) {
     for (let index = layerIndex + 1; index < accessibilityLayers.length; index++) {
@@ -181,7 +190,7 @@ function applyHideOthers(registration) {
   }
   const retainedAncestors = new Set();
   for (const target of targets) {
-    for (let parent = target; parent && parent !== body; parent = parent.parentElement) retainedAncestors.add(parent);
+    for (let parent = target; parent && parent !== body && !retainedAncestors.has(parent); parent = parent.parentElement) retainedAncestors.add(parent);
   }
   const next = new Set();
   const hideSiblings = parent => {

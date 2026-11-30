@@ -119,19 +119,12 @@ export function registerScrollAreaViewport(viewport, content, dotNetRef) {
   const scroll = queueNotify;
   viewport.addEventListener("scroll", scroll);
 
-  const viewportResizeObserver = new ResizeObserver(queueNotify);
-  viewportResizeObserver.observe(viewport);
-
-  let contentResizeObserver = null;
-  if (content) {
-    contentResizeObserver = new ResizeObserver(queueNotify);
-    contentResizeObserver.observe(content);
-  }
+  const resizeObserver = new ResizeObserver(queueNotify);
+  resizeObserver.observe(viewport);
+  if (content) resizeObserver.observe(content);
 
   registration.scroll = scroll;
-  registration.viewportResizeObserver = viewportResizeObserver;
-  registration.contentResizeObserver = contentResizeObserver;
-  registration.content = content;
+  registration.resizeObserver = resizeObserver;
   scrollAreaViewportHandlers.set(viewport, registration);
   queueNotify();
 }
@@ -144,11 +137,7 @@ export function unregisterScrollAreaViewport(viewport) {
   }
 
   viewport.removeEventListener("scroll", handlers.scroll);
-  handlers.viewportResizeObserver.disconnect();
-
-  if (handlers.contentResizeObserver) {
-    handlers.contentResizeObserver.disconnect();
-  }
+  handlers.resizeObserver.disconnect();
 
   if (handlers.animationFrameId) {
     cancelAnimationFrame(handlers.animationFrameId);

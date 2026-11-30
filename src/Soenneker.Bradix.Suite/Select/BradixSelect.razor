@@ -40,13 +40,11 @@
             <option value=""></option>
         }
 
-        @{ var items = _items.Snapshot(); }
-        @for (var i = 0; i < items.Count; i++)
+        @foreach (var (_, item) in _items)
         {
-            BradixCollectionEntry<IBradixSelectCollectionItem> entry = items[i];
-            <option value="@entry.Item.Value"
-                    disabled="@entry.Item.Disabled">
-                @entry.Item.TextValue
+            <option value="@item.Value"
+                    disabled="@item.Disabled">
+                @item.TextValue
             </option>
         }
 

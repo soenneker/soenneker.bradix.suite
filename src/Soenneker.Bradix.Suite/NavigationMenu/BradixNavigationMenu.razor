@@ -415,17 +415,29 @@
 
         List<BradixNavigationMenuViewportRegistration> ordered = new(_viewportContents.Count);
 
-        foreach ((_, IBradixNavigationMenuRegisteredTrigger trigger) in _triggers)
+        bool keysMatch = true;
+        foreach ((string key, IBradixNavigationMenuRegisteredTrigger trigger) in _triggers)
         {
+            keysMatch &= key == trigger.Value;
             if (_viewportContents.TryGetValue(trigger.Value, out BradixNavigationMenuViewportRegistration? registration))
                 ordered.Add(registration);
         }
         if (ResolvedDirection == "rtl")
             ordered.Reverse();
 
+        if (keysMatch && ordered.Count == _viewportContents.Count)
+            return ordered;
+
+        // A trigger can change value before its registration key is refreshed.
+        HashSet<string>? rendered = null;
+        if (!keysMatch)
+        {
+            rendered = new(StringComparer.Ordinal);
+            foreach (var registration in ordered) rendered.Add(registration.Value);
+        }
         foreach (BradixNavigationMenuViewportRegistration registration in _viewportContents.Values)
         {
-            if (!ContainsViewportContentValue(ordered, registration.Value))
+            if (!(rendered?.Contains(registration.Value) ?? _triggers.TryGet(registration.Value, out _)))
                 ordered.Add(registration);
         }
 
@@ -772,17 +784,6 @@
         }
 
         return -1;
-    }
-
-    private static bool ContainsViewportContentValue(IEnumerable<BradixNavigationMenuViewportRegistration> registrations, string value)
-    {
-        foreach (BradixNavigationMenuViewportRegistration registration in registrations)
-        {
-            if (string.Equals(registration.Value, value, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private static IBradixNavigationMenuFocusGroupItem? ResolveAdjacentFocusGroupItem(List<IBradixNavigationMenuFocusGroupItem> items,

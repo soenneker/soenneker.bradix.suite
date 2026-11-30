@@ -6,6 +6,28 @@ namespace Soenneker.Bradix.Suite.Tests;
 public sealed class BradixOrderedDictionaryTests
 {
     [Test]
+    public async Task Large_collection_preserves_positions_across_appends_moves_and_removals()
+    {
+        var dictionary = new BradixOrderedDictionary<int, int>();
+        for (int i = 0; i < 64; i++) dictionary.Set(i, i);
+        await Assert.That(dictionary.IndexOf(50)).IsEqualTo(50);
+        await Assert.That(dictionary.IndexOf(40)).IsEqualTo(40);
+        await Assert.That(dictionary.IndexOf(63)).IsEqualTo(63);
+        dictionary.Set(64, 64);
+        await Assert.That(dictionary.IndexOf(64)).IsEqualTo(64);
+        dictionary.Insert(0, 40, 400);
+        await Assert.That(dictionary.IndexOf(40)).IsEqualTo(0);
+        await Assert.That(dictionary.IndexOf(0)).IsEqualTo(1);
+        dictionary.DeleteAt(0);
+        await Assert.That(dictionary.IndexOf(40)).IsEqualTo(-1);
+        await Assert.That(dictionary.IndexOf(0)).IsEqualTo(0);
+        dictionary.Delete(0);
+        await Assert.That(dictionary.IndexOf(1)).IsEqualTo(0);
+        dictionary.Clear();
+        await Assert.That(dictionary.IndexOf(1)).IsEqualTo(-1);
+    }
+
+    [Test]
     public async ValueTask DeleteAt_preserves_order_and_supports_negative_indices(CancellationToken cancellationToken)
     {
         var dictionary = new BradixOrderedDictionary<string, int>();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHideOthers, unregisterHideOthers } from '../../src/Soenneker.Bradix.Suite/wwwroot/js/bradix/presenceOverlay.js';
+import { registerHideOthers, unregisterHideOthers, updateAccessibilityLayers } from '../../src/Soenneker.Bradix.Suite/wwwroot/js/bradix/presenceOverlay.js';
 
 class Element {
   get ownerDocument() { return globalThis.document; }
@@ -50,12 +50,19 @@ test('overlapping modal registrations restore backgrounds only after the last ow
   registerHideOthers(first);
   const second = body.append(new Element());
   registerHideOthers(second);
+  let scans = 0;
+  const query = body.querySelectorAll.bind(body);
+  body.querySelectorAll = selector => { scans++; return query(selector); };
+  updateAccessibilityLayers([first, second]);
+  assert.equal(scans, 1);
+  assert.equal(second.inert, false);
   unregisterHideOthers(first);
   assert.equal(background.inert, true);
   assert.equal(background.getAttribute('aria-hidden'), 'true');
   unregisterHideOthers(second);
   assert.equal(background.inert, false);
   assert.equal(background.getAttribute('aria-hidden'), 'false');
+  updateAccessibilityLayers([]);
 });
 
 test('live announcements remain exposed while siblings and preexisting inert state are preserved', () => {

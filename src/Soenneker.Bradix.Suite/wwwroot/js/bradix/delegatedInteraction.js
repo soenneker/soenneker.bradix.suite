@@ -88,12 +88,7 @@ function dispatchDelegatedInteraction(type, event) {
       continue;
     }
 
-    if (node.matches(":disabled")) {
-      node = node.parentNode;
-      continue;
-    }
-    const config = registration.options && registration.options[type];
-
+    const config = registration.options[type];
     if (!config) {
       node = node.parentNode;
       continue;
@@ -110,6 +105,11 @@ function dispatchDelegatedInteraction(type, event) {
     }
 
     if (Array.isArray(config.keys) && !config.keys.includes(event.key)) {
+      node = node.parentNode;
+      continue;
+    }
+
+    if (node.matches(":disabled")) {
       node = node.parentNode;
       continue;
     }

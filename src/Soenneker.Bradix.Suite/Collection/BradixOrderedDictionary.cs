@@ -14,6 +14,8 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
 {
     private readonly Dictionary<TKey, TValue> _map;
     private readonly List<TKey> _keys;
+    private Dictionary<TKey, int>? _positions;
+    private int _scannedPositions;
 
     public BradixOrderedDictionary()
     {
@@ -106,7 +108,10 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
         ref TValue? slot = ref CollectionsMarshal.GetValueRefOrAddDefault(_map, key, out bool exists);
         slot = value;
         if (!exists)
+        {
+            _positions?.Add(key, _keys.Count);
             _keys.Add(key);
+        }
 
         return this;
     }
@@ -138,6 +143,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
             if (previous == position) return this;
             _keys.RemoveAt(previous);
         }
+        InvalidatePositions();
         _keys.Insert(position, key);
         return this;
     }
@@ -153,6 +159,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
 
         if (removed)
         {
+            InvalidatePositions();
             _keys.Remove(key);
         }
 
@@ -173,6 +180,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
         if (!_map.Remove(_keys[safeIndex]))
             return false;
 
+        InvalidatePositions();
         _keys.RemoveAt(safeIndex);
         return true;
     }
@@ -184,6 +192,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
     {
         _map.Clear();
         _keys.Clear();
+        InvalidatePositions();
     }
 
     /// <summary>
@@ -193,7 +202,29 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
     /// <returns>The resulting value.</returns>
     public int IndexOf(TKey key)
     {
-        return _keys.IndexOf(key);
+        if (key is null) return -1;
+        if (_keys.Count < 32) return _keys.IndexOf(key);
+        if (_positions is null)
+        {
+            // Build the index only after scans have covered roughly one full collection.
+            if (_scannedPositions < _keys.Count)
+            {
+                int position = _keys.IndexOf(key);
+                int cost = position < 0 ? _keys.Count : position + 1;
+                _scannedPositions += Math.Min(cost, _keys.Count - _scannedPositions);
+                return position;
+            }
+            var positions = new Dictionary<TKey, int>(_keys.Count);
+            for (int i = 0; i < _keys.Count; i++) positions.Add(_keys[i], i);
+            _positions = positions;
+        }
+        return _positions.TryGetValue(key, out int index) ? index : -1;
+    }
+
+    private void InvalidatePositions()
+    {
+        _positions = null;
+        _scannedPositions = 0;
     }
 
     /// <summary>

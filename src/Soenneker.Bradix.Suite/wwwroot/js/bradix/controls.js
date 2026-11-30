@@ -256,28 +256,30 @@ export function registerSliderPointerBridge(element, dotNetRef) {
   let resizeObserver = null;
   let mutationObserver = null;
 
+  let thumbs = element.querySelectorAll('[role="slider"]');
+  const offsets = [];
   const updateThumbOffsets = () => {
-    for (const thumb of element.querySelectorAll('[role="slider"]')) {
+    // Without mutation notifications a resize may be the first signal of new thumbs.
+    if (typeof MutationObserver !== "function") thumbs = element.querySelectorAll('[role="slider"]');
+    offsets.length = thumbs.length;
+    for (let i = 0; i < thumbs.length; i++) {
+      const thumb = thumbs[i];
       const wrapper = thumb.parentElement;
-      if (!wrapper) {
-        continue;
-      }
-
-      const orientation = thumb.getAttribute("data-orientation") || "horizontal";
+      if (!wrapper) continue;
       const rect = thumb.getBoundingClientRect();
-      const size = orientation === "vertical" ? rect.height : rect.width;
+      const size = thumb.getAttribute("data-orientation") === "vertical" ? rect.height : rect.width;
       const percent = Number.parseFloat(wrapper.style.getPropertyValue("--bradix-slider-thumb-percent"));
       const direction = Number.parseFloat(wrapper.style.getPropertyValue("--bradix-slider-thumb-direction")) || 1;
-
-      if (!Number.isFinite(size) || size <= 0 || !Number.isFinite(percent)) {
-        wrapper.style.setProperty("--bradix-slider-thumb-in-bounds-offset", "0px");
-        continue;
-      }
-
       const halfSize = size / 2;
-      const offsetAtPercent = (percent / 50) * halfSize;
-      const offset = (halfSize - offsetAtPercent * direction) * direction;
-      wrapper.style.setProperty("--bradix-slider-thumb-in-bounds-offset", `${offset}px`);
+      const offset = Number.isFinite(size) && size > 0 && Number.isFinite(percent)
+        ? (halfSize - (percent / 50) * halfSize * direction) * direction : 0;
+      offsets[i] = `${offset}px`;
+    }
+
+    const property = "--bradix-slider-thumb-in-bounds-offset";
+    for (let i = 0; i < thumbs.length; i++) {
+      const style = thumbs[i].parentElement?.style;
+      if (style && style.getPropertyValue(property) !== offsets[i]) style.setProperty(property, offsets[i]);
     }
   };
 
@@ -286,18 +288,26 @@ export function registerSliderPointerBridge(element, dotNetRef) {
   if (typeof ResizeObserver === "function") {
     resizeObserver = new ResizeObserver(updateThumbOffsets);
     resizeObserver.observe(element);
-    for (const thumb of element.querySelectorAll('[role="slider"]')) {
-      resizeObserver.observe(thumb);
-    }
+    for (const thumb of thumbs) resizeObserver.observe(thumb);
   }
 
   if (typeof MutationObserver === "function") {
-    mutationObserver = new MutationObserver(updateThumbOffsets);
+    mutationObserver = new MutationObserver(records => {
+      if (records.some(record => record.type === "childList" || record.attributeName === "role")) {
+        thumbs = element.querySelectorAll('[role="slider"]');
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+          resizeObserver.observe(element);
+          for (const thumb of thumbs) resizeObserver.observe(thumb);
+        }
+      }
+      updateThumbOffsets();
+    });
     mutationObserver.observe(element, {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["aria-valuenow", "data-orientation"]
+      attributeFilter: ["role", "aria-valuenow", "data-orientation"]
     });
   }
 

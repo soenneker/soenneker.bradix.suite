@@ -45,6 +45,18 @@
     if (actual[0] !== expected[0] || actual[1] !== expected[1])
       throw new Error(`Edge traversal differs on generated tree ${iteration}`);
   }
+  scope.innerHTML = '<button tabindex="2"></button><section><button tabindex="1"></button><button hidden></button></section>' +
+    '<button></button><button tabindex="2"></button><button style="visibility:hidden"></button><button></button>';
+  const ordered = getTabbableCandidates(document.body)
+    .filter(node => node.getClientRects().length && getComputedStyle(node).visibility !== "hidden")
+    .sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+  for (const trigger of scope.querySelectorAll("button")) {
+    const index = ordered.indexOf(trigger);
+    for (const backward of [false, true]) {
+      const expected = index < 0 ? null : ordered[index + (backward ? -1 : 1)] ?? null;
+      if (getAdjacentTabTarget(trigger, backward) !== expected) throw new Error("Incorrect adjacent tab target");
+    }
+  }
   scope.remove();
-  return { cases: 306, passed: true };
+  return { cases: 320, passed: true };
 })();
