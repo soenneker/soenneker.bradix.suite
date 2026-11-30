@@ -408,11 +408,9 @@ public sealed class BradixFormRenderTests : BunitContext
         secondSource.SetResult(false);
         await staleValidation;
 
-        await cut.WaitForAssertionAsync(async () =>
-        {
-            await Assert.That(firstSource.GetResultCount).IsEqualTo(1);
-            await Assert.That(secondSource.GetResultCount).IsEqualTo(1);
-        });
+        await Task.WhenAll(firstSource.WaitForGetResultAsync(), secondSource.WaitForGetResultAsync());
+        await Assert.That(firstSource.GetResultCount).IsEqualTo(1);
+        await Assert.That(secondSource.GetResultCount).IsEqualTo(1);
 
         await Assert.That(firstInvocationCount).IsEqualTo(1);
         await Assert.That(secondInvocationCount).IsEqualTo(1);
@@ -472,11 +470,9 @@ public sealed class BradixFormRenderTests : BunitContext
             validationException = exception;
         }
 
-        await cut.WaitForAssertionAsync(async () =>
-        {
-            await Assert.That(faultedSource.GetResultCount).IsEqualTo(1);
-            await Assert.That(siblingSource.GetResultCount).IsEqualTo(1);
-        });
+        await Task.WhenAll(faultedSource.WaitForGetResultAsync(), siblingSource.WaitForGetResultAsync());
+        await Assert.That(faultedSource.GetResultCount).IsEqualTo(1);
+        await Assert.That(siblingSource.GetResultCount).IsEqualTo(1);
 
         await Assert.That(validationException is InvalidOperationException).IsTrue();
         await Assert.That(validationException!.Message).IsEqualTo("matcher failed");
