@@ -107,3 +107,14 @@ export function getTextContentExcluding(element, excludeSelector) {
   while (walker.nextNode()) parts.push(walker.currentNode.nodeValue);
   return parts.join("").trim();
 }
+
+// Portaled popups are connected to their triggers through aria-controls.
+export function containsOverlay(parent, child) {
+  if (parent.contains(child)) return true;
+  if (child.contains(parent)) return false;
+  for (const trigger of parent.querySelectorAll?.("[aria-haspopup][aria-controls]") ?? []) {
+    const content = parent.ownerDocument.getElementById(trigger.getAttribute("aria-controls"));
+    if (content && child.contains(content)) return true;
+  }
+  return false;
+}

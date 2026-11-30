@@ -134,3 +134,21 @@ for (const event of ['pointerdown', 'focusin']) {
     f.module.unregisterDismissableLayerBranch(f.outside);
   });
 }
+
+test('a late parent registration keeps its portaled popup above the modal', async () => {
+  const f = await fixture();
+  const parent = f.layer, popup = f.outside;
+  const content = new HTMLElement();
+  popup.contains = node => node === popup || node === content;
+  parent.ownerDocument = { getElementById: id => id === 'child' ? content : null };
+  parent.querySelectorAll = () => [{ getAttribute: () => 'child' }];
+  const calls = [];
+  const receiver = name => ({ invokeMethodAsync(method) { calls.push([name, method]); return Promise.resolve(); } });
+  f.module.registerDismissableLayer(popup, receiver('popup'), false);
+  f.module.registerDismissableLayer(parent, receiver('parent'), true);
+  assert.equal(popup.style.pointerEvents, 'auto');
+  f.emit('keydown');
+  assert.deepEqual(calls, [['popup', 'HandleEscapeKeyDown']]);
+  await f.module.unregisterDismissableLayer(popup);
+  await f.module.unregisterDismissableLayer(parent);
+});

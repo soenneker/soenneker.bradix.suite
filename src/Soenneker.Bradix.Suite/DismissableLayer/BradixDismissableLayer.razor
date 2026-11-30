@@ -17,7 +17,6 @@
 @code {
     private ElementReference _element;
     private DotNetObjectReference<BradixDismissableLayer>? _dotNetReference;
-    private ValueAtomicBool _registered;
     private Task? _registrationTask;
     private bool? _lastDisableOutsidePointerEvents;
     private ValueAtomicBool _disposed;
@@ -68,8 +67,7 @@
     public EventCallback<ElementReference> OnElementReferenceCaptured { get; set; }
 
     private Dictionary<string, object> LayerAttributes => BuildAttributes(
-        ("data-bradix-defer-outside", DeferPointerDownOutside ? "true" : null),
-        ("data-bradix-dismissable-layer-ready", _registered.Value ? "true" : null));
+        ("data-bradix-defer-outside", DeferPointerDownOutside ? "true" : null));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -86,9 +84,7 @@
                 await _registrationTask;
                 if (_disposed.Read())
                     return;
-                _registered.Value = true;
                 _lastDisableOutsidePointerEvents = DisableOutsidePointerEvents;
-                await RequestRender();
             }
             catch (Exception ex) when (ShouldIgnoreInteropException(ex))
             {
@@ -126,7 +122,6 @@
             if (_registrationTask is not null)
             {
                 await _registrationTask;
-                _registered.Value = false;
                 await DismissableLayerInterop.UnregisterDismissableLayer(_element);
             }
         }

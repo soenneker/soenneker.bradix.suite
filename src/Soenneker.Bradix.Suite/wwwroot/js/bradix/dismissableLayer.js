@@ -1,3 +1,4 @@
+import { containsOverlay } from "./core/dom.js";
 import { updateAccessibilityLayers } from "./presenceOverlay.js";
 import {
   createDismissablePointerSnapshot,
@@ -245,9 +246,13 @@ export function registerDismissableLayer(element, dotNetRef, disableOutsidePoint
     handleFocusInCapture,
     handleFocusOutCapture
   };
-  dismissableLayers.push(layer);
+  // A child's interop can finish first, including when its content is in a portal.
+  const childIndex = dismissableLayers.findIndex(existing => containsOverlay(element, existing.element));
+  if (childIndex < 0) dismissableLayers.push(layer);
+  else dismissableLayers.splice(childIndex, 0, layer);
   updateAccessibilityLayers(dismissableLayers.map(item => item.element));
   updateDismissableLayerPointerEvents();
+  element.dataset.bradixDismissableLayerReady = "true";
 }
 
 export function updateDismissableLayer(element, disableOutsidePointerEvents) {
@@ -275,6 +280,7 @@ export function unregisterDismissableLayer(element, registrationId) {
   element = layer.element;
 
   if (element) {
+    delete element.dataset.bradixDismissableLayerReady;
     element.removeEventListener("pointerdown", layer.handlePointerDownCapture, true);
     element.removeEventListener("focusin", layer.handleFocusInCapture, true);
     element.removeEventListener("focusout", layer.handleFocusOutCapture, true);

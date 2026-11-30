@@ -1,3 +1,4 @@
+import { containsOverlay } from "./core/dom.js";
 import {
   getTabbableCandidates,
   getTabbableEdges,
@@ -23,15 +24,14 @@ function invokeDotNetSafely(dotNetRef, methodName, fallbackValue, ...args) {
 }
 
 function addFocusScopeToStack(scope) {
-  const active = focusScopeStack[0];
-  if (active && active !== scope) {
-    active.paused = true;
-  }
-
-  const index = focusScopeStack.indexOf(scope);
+  // Stack order runs from innermost to outermost, even if a parent registers late.
+  const index = focusScopeStack.findLastIndex(existing => containsOverlay(scope.element, existing.element));
   if (index >= 0) {
-    focusScopeStack.splice(index, 1);
+    scope.paused = true;
+    focusScopeStack.splice(index + 1, 0, scope);
+    return;
   }
+  if (focusScopeStack.length) focusScopeStack[0].paused = true;
   focusScopeStack.unshift(scope);
 }
 
@@ -212,7 +212,7 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
       return;
     }
 
-    if (!scope.preventMountAutoFocus && !mountAutoFocusPrevented) {
+    if (!scope.paused && !scope.preventMountAutoFocus && !mountAutoFocusPrevented) {
       scope.awaitingMountAutoFocus = true;
       tryMountAutoFocusCandidate();
       if (document.activeElement === previous) {

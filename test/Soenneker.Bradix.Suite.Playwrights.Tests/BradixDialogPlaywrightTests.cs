@@ -103,6 +103,7 @@ public sealed class BradixDialogPlaywrightTests : BradixComponentPlaywrightTest
         ILocator popover = page.GetByRole(AriaRole.Dialog, new PageGetByRoleOptions { Name = "Nested popover", Exact = true });
         await Assertions.Expect(popoverTrigger).ToHaveAttributeAsync("aria-expanded", "true");
         await Assertions.Expect(popover).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("[data-bradix-dismissable-layer-ready=true]")).ToHaveCountAsync(2);
 
         await page.Keyboard.PressAsync("Escape");
 
