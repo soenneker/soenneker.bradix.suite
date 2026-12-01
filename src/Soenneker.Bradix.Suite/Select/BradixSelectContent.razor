@@ -35,7 +35,7 @@
                         <div @ref="_wrapperElement"
                              data-radix-select-position="item-aligned"
                              style="display:flex;flex-direction:column;position:fixed;">
-                            <BradixPresence Present="@IsPresent"
+                            <BradixPresence Present="@_present"
                                             Tag="div"
                                             Id="@Select?.ContentId"
                                             Class="@Class"
@@ -68,7 +68,7 @@
                                              Style="@PositionerStyle"
                                              OnPlaced="@OnPlaced"
                                              OnPlacementChanged="(_cachedHandlePlacementChangedDelegate ??= HandlePlacementChanged)">
-                            <BradixPresence Present="@IsPresent"
+                            <BradixPresence Present="@_present"
                                             Tag="div"
                                             Id="@Select?.ContentId"
                                             Class="@Class"
@@ -112,7 +112,7 @@ else
     private System.Func<BradixPopperPlacementEventArgs, Task>? _cachedHandlePlacementChangedDelegate;
 
     private ValueAtomicBool _disposed;
-    private bool _wasPresent;
+    private bool _present;
     private ValueAtomicBool _isExiting;
     private ValueAtomicBool _didFocusOpenItem;
     private ValueAtomicBool _pendingOpenAutoFocus;
@@ -212,8 +212,7 @@ else
 
     internal bool CanScrollDown => _viewportRegistered.Value && Math.Ceiling(_viewportScrollTop) < Math.Max(_viewportScrollHeight - _viewportHeight, 0);
 
-    private bool IsPresent => Select?.CurrentOpen == true || ForceMount;
-    private bool ShouldRenderContainer => Select is not null && (IsPresent || _isExiting.Value);
+    private bool ShouldRenderContainer => Select is not null && (_present || _isExiting.Value);
     private bool UseItemAlignedPosition => Position != SelectPosition.Popper;
 
     private bool ShouldDisableOutsidePointerEvents => Select?.CurrentOpen == true;
@@ -503,14 +502,16 @@ else
 
     protected override void OnParametersSet()
     {
-        bool present = IsPresent;
+        // A dismissal callback can render this subtree before the cascade updates.
+        // Keep the modal container and its presence child on the same transition.
+        bool present = Select?.CurrentOpen == true || ForceMount;
 
-        if (_wasPresent && !present)
+        if (_present && !present)
             _isExiting.Value = true;
         else if (present)
             _isExiting.Value = false;
 
-        _wasPresent = present;
+        _present = present;
     }
 
     [JSInvokable]

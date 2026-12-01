@@ -119,6 +119,10 @@ public sealed class BradixSelectPlaywrightTests : BradixComponentPlaywrightTest
                         .ToHaveAttributeAsync("aria-expanded", "false");
         await Assertions.Expect(listBox)
                         .Not.ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("[data-bradix-dismissable-layer-ready]")).ToHaveCountAsync(0);
+
+        await trigger.ClickAsync();
+        await Assertions.Expect(listBox).ToBeVisibleAsync();
     }
 
     [Test]
