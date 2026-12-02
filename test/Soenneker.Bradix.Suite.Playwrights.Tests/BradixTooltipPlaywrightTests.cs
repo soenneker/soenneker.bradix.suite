@@ -31,6 +31,17 @@ public sealed class BradixTooltipPlaywrightTests : BradixComponentPlaywrightTest
 
         ILocator tooltip = page.GetByRole(AriaRole.Tooltip, new PageGetByRoleOptions { Name = "Nested tooltip", Exact = true });
         await Assertions.Expect(tooltip).ToBeVisibleAsync();
+        ILocator content = page.Locator(".tooltip-demo__content:visible").Last;
+        bool retainedFocus = await content.EvaluateAsync<bool>("""
+            element => {
+                element.tabIndex = -1;
+                element.focus();
+                return document.activeElement === element && !element.closest('[role="dialog"]');
+            }
+            """);
+        await Assert.That(retainedFocus).IsTrue();
+        await dialogTrigger.EvaluateAsync("trigger => trigger.focus()");
+        await Assertions.Expect(dialogTrigger).Not.ToBeFocusedAsync();
         await Assertions.Expect(dialog).ToBeVisibleAsync();
     }
 

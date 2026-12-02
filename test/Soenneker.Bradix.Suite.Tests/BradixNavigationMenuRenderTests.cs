@@ -375,9 +375,11 @@ public sealed class BradixNavigationMenuRenderTests : BunitContext
     }
 
     [Test]
-    public async ValueTask Indicator_updates_position_from_js_callback(CancellationToken cancellationToken)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async ValueTask Indicator_updates_position_from_js_callback(bool vertical, CancellationToken cancellationToken)
     {
-        IRenderedComponent<ContainerFragment> cut = Render(CreateNavigationMenu(includeIndicator: true));
+        IRenderedComponent<ContainerFragment> cut = Render(CreateNavigationMenu(includeIndicator: true, vertical: vertical));
         await cut.FindAll("button").First(button => button.TextContent.Contains("Products")).ClickAsync();
         BradixNavigationMenuIndicator indicator = cut.FindComponent<BradixNavigationMenuIndicator>().Instance;
 
@@ -386,8 +388,10 @@ public sealed class BradixNavigationMenuRenderTests : BunitContext
         await cut.WaitForAssertionAsync(async () =>
         {
             IElement node = cut.Find("[aria-hidden='true'][data-state='visible']");
-            await Assert.That(node.GetAttribute("style")).Contains("width:80");
-            await Assert.That(node.GetAttribute("style")).Contains("translateX(24");
+            string? style = node.GetAttribute("style");
+            await Assert.That(style).Contains(vertical ? "height:80px" : "width:80px");
+            await Assert.That(style).Contains(vertical ? "translateY(24px)" : "translateX(24px)");
+            await Assert.That(style).Contains($"--radix-navigation-menu-indicator-translate-{(vertical ? "y" : "x")}:24px");
         });
     }
 
@@ -608,11 +612,12 @@ public sealed class BradixNavigationMenuRenderTests : BunitContext
         });
     }
 
-    private static RenderFragment CreateNavigationMenu(bool includeIndicator = false, bool includeViewport = false)
+    private static RenderFragment CreateNavigationMenu(bool includeIndicator = false, bool includeViewport = false, bool vertical = false)
     {
         return builder =>
         {
             builder.OpenComponent<BradixNavigationMenu>(0);
+            builder.AddAttribute(0, nameof(BradixNavigationMenu.Orientation), (object)(vertical ? Orientation.Vertical : Orientation.Horizontal));
             builder.AddAttribute(1, nameof(BradixNavigationMenu.DelayDuration), 0);
             builder.AddAttribute(2, nameof(BradixNavigationMenu.Style), "position:relative;");
             builder.AddAttribute(3, nameof(BradixNavigationMenu.ChildContent), (RenderFragment)(content =>

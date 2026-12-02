@@ -1,4 +1,3 @@
-@using Soenneker.Atomics.ValueBools
 @namespace Soenneker.Bradix
 
 @inherits BradixElement
@@ -7,7 +6,7 @@
 
 @if (ShouldRenderImageElement)
 {
-    <img @attributes="ImageAttributes"
+    <img @key="Src" @attributes="ImageAttributes"
          hidden="@(_loadingStatus != BradixAvatarImageLoadingStatus.Loaded)"
          @onload="(_cachedHandleImageLoadDelegate ??= HandleImageLoad)"
          @onerror="(_cachedHandleImageErrorDelegate ??= HandleImageError)" />
@@ -17,8 +16,7 @@
     private System.Func<Task>? _cachedHandleImageLoadDelegate;
     private System.Func<Task>? _cachedHandleImageErrorDelegate;
 
-    private ValueAtomicBool _pendingStatusReset = new(true);
-    private ValueAtomicBool _hasRendered;
+    private bool _hasImageRequest;
     private string? _lastSrc;
     private string? _lastCrossOrigin;
     private string? _lastReferrerPolicy;
@@ -52,29 +50,14 @@
         !string.IsNullOrWhiteSpace(Src) &&
         _loadingStatus != BradixAvatarImageLoadingStatus.Error;
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
-        if (!_hasRendered.Value)
-            return;
-
-        if (string.Equals(_lastSrc, Src, StringComparison.Ordinal) &&
+        if (_hasImageRequest && string.Equals(_lastSrc, Src, StringComparison.Ordinal) &&
             string.Equals(_lastCrossOrigin, CrossOrigin, StringComparison.Ordinal) &&
             string.Equals(_lastReferrerPolicy, ReferrerPolicy, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        _pendingStatusReset.Value = true;
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        _hasRendered.Value = true;
-
-        if (!_pendingStatusReset.Value)
             return;
 
-        _pendingStatusReset.Value = false;
+        _hasImageRequest = true;
         _lastSrc = Src;
         _lastCrossOrigin = CrossOrigin;
         _lastReferrerPolicy = ReferrerPolicy;
@@ -85,7 +68,8 @@
             ? BradixAvatarImageLoadingStatus.Error
             : BradixAvatarImageLoadingStatus.Loading;
 
-        await SetImageLoadingStatus(nextStatus);
+        if (_loadingStatus == BradixAvatarImageLoadingStatus.Idle)
+            await SetImageLoadingStatus(nextStatus);
     }
 
     public ValueTask DisposeAsync()

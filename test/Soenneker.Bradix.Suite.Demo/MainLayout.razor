@@ -40,8 +40,9 @@
                     <Paragraph>@_currentPage.Description</Paragraph>
                 </Div>
             }
-            @Body
+            <CascadingValue Name="BradixPortalContainerSelector" Value='@("#component-overlays")' IsFixed="true">@Body</CascadingValue>
             <footer class="bradix-footer">Bradix · Blazor primitives based on <Anchor Href="https://www.radix-ui.com/primitives">Radix UI</Anchor>.</footer>
+            <Div Id="component-overlays" Display="Display.Contents" />
         </main>
     </Div>
 </Div>

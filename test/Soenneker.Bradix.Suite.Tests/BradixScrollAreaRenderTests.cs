@@ -155,14 +155,34 @@ public sealed class BradixScrollAreaRenderTests : BunitContext
     [Test]
     public async ValueTask Corner_renders_when_both_scrollbars_visible(CancellationToken cancellationToken)
     {
-        IRenderedComponent<ContainerFragment> cut = Render(CreateScrollArea(type: ScrollAreaType.Always, includeHorizontal: true, includeCorner: true));
+        bool showCorner = true;
+        IRenderedComponent<ContainerFragment> cut = Render(CreateScrollArea(ScrollAreaType.Always, includeHorizontal: true, showCorner: () => showCorner));
         IRenderedComponent<BradixScrollArea> root = cut.FindComponent<BradixScrollArea>();
 
         await root.Instance.HandleViewportMetricsChanged(0, 0, 500, 500, 100, 100);
-        await root.Instance.HandleScrollbarMetricsChanged("horizontal", 100, 12, 0, 0);
+        await root.Instance.HandleScrollbarMetricsChanged("horizontal", 100, 9, 0, 0);
         await root.Instance.HandleScrollbarMetricsChanged("vertical", 12, 100, 0, 0);
 
+        async Task AssertCornerGeometry(string width, string height)
+        {
+            string? style = cut.Find("[dir]").GetAttribute("style");
+            await Assert.That(style).Contains($"--radix-scroll-area-corner-width: {width}px");
+            await Assert.That(style).Contains($"--radix-scroll-area-corner-height: {height}px");
+            await Assert.That(cut.FindAll(".scrollbar").Count).IsEqualTo(2);
+        }
+
         await Assert.That(cut.FindAll(".corner")).HasSingleItem();
+        await AssertCornerGeometry("12", "9");
+
+        showCorner = false;
+        root.Render();
+        await Assert.That(cut.FindAll(".corner")).IsEmpty();
+        await AssertCornerGeometry("0", "0");
+
+        showCorner = true;
+        root.Render();
+        await Assert.That(cut.FindAll(".corner")).HasSingleItem();
+        await AssertCornerGeometry("12", "9");
     }
 
     [Test]
@@ -203,7 +223,7 @@ public sealed class BradixScrollAreaRenderTests : BunitContext
         await Assert.That(cut.Find("style").GetAttribute("nonce")).IsEqualTo("csp-nonce");
     }
 
-    private static RenderFragment CreateScrollArea(ScrollAreaType type, bool includeHorizontal = false, bool includeCorner = false, int? scrollHideDelay = null)
+    private static RenderFragment CreateScrollArea(ScrollAreaType type, bool includeHorizontal = false, Func<bool>? showCorner = null, int? scrollHideDelay = null)
     {
         return builder =>
         {
@@ -248,7 +268,7 @@ public sealed class BradixScrollAreaRenderTests : BunitContext
                     contentBuilder.CloseComponent();
                 }
 
-                if (includeCorner)
+                if (showCorner?.Invoke() == true)
                 {
                     contentBuilder.OpenComponent<BradixScrollAreaCorner>(30);
                     contentBuilder.AddAttribute(31, nameof(BradixScrollAreaCorner.Class), "corner");

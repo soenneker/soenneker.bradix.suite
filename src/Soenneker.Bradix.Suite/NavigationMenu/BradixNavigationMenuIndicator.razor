@@ -66,8 +66,8 @@
                 {
                     _positionStyleKey = key;
                     _positionStyle = orientation == Orientation.Vertical
-                        ? string.Create(CultureInfo.InvariantCulture, $"position:absolute; top:0;height:{_size.Value}px;transform:translateY({_offset.Value}px);")
-                        : string.Create(CultureInfo.InvariantCulture, $"position:absolute; left:0;width:{_size.Value}px;transform:translateX({_offset.Value}px);");
+                        ? string.Create(CultureInfo.InvariantCulture, $"position:absolute; top:0;height:{_size.Value}px;transform:translateY({_offset.Value}px);--radix-navigation-menu-indicator-translate-y:{_offset.Value}px;")
+                        : string.Create(CultureInfo.InvariantCulture, $"position:absolute; left:0;width:{_size.Value}px;transform:translateX({_offset.Value}px);--radix-navigation-menu-indicator-translate-x:{_offset.Value}px;");
                 }
                 baseStyle = _positionStyle;
             }

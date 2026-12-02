@@ -83,5 +83,19 @@ a:hover { color: inherit; }
 }
 @media(max-width: 420px) { .bradix-search { width: 135px; min-width: 100px; } .bradix-header-actions { gap: 4px; } }
 
+@media (max-width: 380px) {
+    .bradix-header:has(.bradix-search) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-rows: 32px 38px;
+        gap: 4px 8px;
+        height: 90px;
+        padding-block: 8px;
+    }
+    .bradix-header:has(.bradix-search) .bradix-header-actions { display: contents; }
+    .bradix-search { grid-row: 2; grid-column: 1 / -1; width: 100%; }
+    .bradix-header:has(.bradix-search) + .bradix-frame .bradix-sidebar { top: 90px; }
+}
+
 /* Reserve the dropdown footprint so hover opening cannot move the trigger under the pointer. */
 .bradix-preview .nav-menu-demo { width: min(100%, 600px); min-height: 340px; }

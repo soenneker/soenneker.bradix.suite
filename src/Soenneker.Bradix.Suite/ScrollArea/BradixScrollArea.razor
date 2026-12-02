@@ -85,8 +85,21 @@
     internal double VerticalScrollbarPaddingStart { get; private set; }
     internal double VerticalScrollbarPaddingEnd { get; private set; }
 
-    internal double CornerWidth => VerticalScrollbarWidth;
-    internal double CornerHeight => HorizontalScrollbarHeight;
+    private int _cornerCount;
+    internal double CornerWidth => _cornerCount > 0 && ShouldRenderCorner ? VerticalScrollbarWidth : 0;
+    internal double CornerHeight => _cornerCount > 0 && ShouldRenderCorner ? HorizontalScrollbarHeight : 0;
+
+    internal void RegisterCorner()
+    {
+        if (++_cornerCount == 1)
+            _ = RequestRender();
+    }
+
+    internal void UnregisterCorner()
+    {
+        if (--_cornerCount == 0 && !_disposed.Read())
+            _ = RequestRender();
+    }
 
     private Dictionary<string, object> RootAttributes => BuildAttributes(
         ("dir", ResolvedDirection),

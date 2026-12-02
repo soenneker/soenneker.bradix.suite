@@ -154,6 +154,8 @@ export function registerSelectContentKeyboard(content, dotNetRef, registrationId
 
   const keydown = (event) => {
     if (event.isComposing || event.keyCode === 229) return;
+    const target = event.target;
+    if (target !== content && (target?.getAttribute("role") !== "option" || target.closest("[role='listbox']") !== content)) return;
     if (event.key === "Tab" && !event.ctrlKey && !event.altKey && !event.metaKey) {
       event.preventDefault();
       event.stopPropagation();
@@ -163,6 +165,14 @@ export function registerSelectContentKeyboard(content, dotNetRef, registrationId
       return;
     }
     if (event.ctrlKey || event.altKey || event.metaKey) {
+      return;
+    }
+
+    if (event.key === "Enter" || ((event.key === " " || event.key === "Spacebar") && !registration.search)) {
+      if (target === content || target.hasAttribute("data-disabled") || target.getAttribute("aria-disabled") === "true") return;
+      event.preventDefault();
+      event.stopPropagation();
+      invokeDotNetSafely(dotNetRef, "HandleOptionActivation", target.getAttribute("data-value"));
       return;
     }
 

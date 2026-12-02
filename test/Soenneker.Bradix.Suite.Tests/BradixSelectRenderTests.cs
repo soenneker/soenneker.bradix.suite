@@ -187,7 +187,9 @@ public sealed class BradixSelectRenderTests : BunitContext
                 builder.CloseComponent();
             }));
 
-        await cut.FindAll("[role=option]")[1].KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        IElement lime = cut.FindAll("[role=option]")[1];
+        await lime.FocusAsync(new FocusEventArgs());
+        await lime.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
 
         await Assert.That(requested).IsEqualTo("lime");
         await Assert.That(cut.FindAll("[role=option]")[0].GetAttribute("data-state")).IsEqualTo("checked");
@@ -398,7 +400,7 @@ public sealed class BradixSelectRenderTests : BunitContext
 
         IElement lime = cut.FindAll("[role='option']").First(item => item.TextContent.Contains("Lime"));
 
-        await lime.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await cut.InvokeAsync(() => cut.FindComponent<BradixSelectContent>().Instance.HandleOptionActivation(lime.GetAttribute("data-value")));
 
         await cut.WaitForAssertionAsync(async () =>
         {
@@ -414,13 +416,11 @@ public sealed class BradixSelectRenderTests : BunitContext
         IRenderedComponent<ContainerFragment> cut = Render(CreateSelect(defaultOpen: true, defaultValue: "orange"));
         IRenderedComponent<BradixSelectContent> content = cut.FindComponent<BradixSelectContent>();
 
-        IReadOnlyList<IElement> items = cut.FindAll("[role='option']");
         await cut.InvokeAsync(() => content.Instance.HandleDelegatedContentKeyDown(new BradixDelegatedKeyboardEvent
         {
             Key = "l"
         }));
-        items = cut.FindAll("[role='option']");
-        await items[1].KeyDownAsync(new KeyboardEventArgs { Key = " " });
+        await cut.InvokeAsync(() => content.Instance.HandleDelegatedContentKeyDown(new BradixDelegatedKeyboardEvent { Key = " " }));
 
         await cut.WaitForAssertionAsync(async () =>
         {
@@ -468,7 +468,7 @@ public sealed class BradixSelectRenderTests : BunitContext
     public async ValueTask Content_typeahead_scrolls_newly_focused_item_into_view(CancellationToken cancellationToken)
     {
         IRenderedComponent<ContainerFragment> cut = Render(CreateSelect(defaultOpen: true, defaultValue: "orange"));
-        cut.Find("[role='listbox']").KeyDown("s");
+        await cut.InvokeAsync(() => cut.FindComponent<BradixSelectContent>().Instance.HandleDelegatedContentKeyDown(new BradixDelegatedKeyboardEvent { Key = "s" }));
 
         await cut.WaitForAssertionAsync(async () =>
         {

@@ -41,8 +41,6 @@
                                             Class="@Class"
                                             Style="@MergedStyle"
                                             AdditionalAttributes="@ContentAttributes"
-                                            OnKeyDown="(_cachedHandleContentKeyDownDelegate ??= HandleContentKeyDown)"
-                                            PreventKeyDownDefault="true"
                                             OnElementReferenceCaptured="(_cachedHandleContentElementCapturedDelegate ??= HandleContentElementCaptured)"
                                             OnExitComplete="(_cachedHandleExitCompleteDelegate ??= HandleExitComplete)">
                                 <CascadingValue Value="this">
@@ -74,8 +72,6 @@
                                             Class="@Class"
                                             Style="@MergedStyle"
                                             AdditionalAttributes="@ContentAttributes"
-                                            OnKeyDown="(_cachedHandleContentKeyDownDelegate ??= HandleContentKeyDown)"
-                                            PreventKeyDownDefault="true"
                                             OnElementReferenceCaptured="(_cachedHandleContentElementCapturedDelegate ??= HandleContentElementCaptured)"
                                             OnExitComplete="(_cachedHandleExitCompleteDelegate ??= HandleExitComplete)">
                                 <CascadingValue Value="this">
@@ -106,7 +102,6 @@ else
     private System.Func<BradixEscapeKeyDownEventArgs, Task>? _cachedHandleEscapeKeyDownDelegate;
     private System.Func<BradixPointerDownOutsideEventArgs, Task>? _cachedHandlePointerDownOutsideDelegate;
     private System.Func<BradixFocusOutsideEventArgs, Task>? _cachedHandleFocusOutsideDelegate;
-    private System.Func<KeyboardEventArgs, Task>? _cachedHandleContentKeyDownDelegate;
     private System.Func<ElementReference, Task>? _cachedHandleContentElementCapturedDelegate;
     private System.Func<Task>? _cachedHandleExitCompleteDelegate;
     private System.Func<BradixPopperPlacementEventArgs, Task>? _cachedHandlePlacementChangedDelegate;
@@ -515,6 +510,18 @@ else
     }
 
     [JSInvokable]
+    public async Task HandleOptionActivation(string? value)
+    {
+        if (Select?.CurrentOpen != true || Select.FindEnabledItem(value) is not { } item)
+            return;
+
+        await Select.SetValue(item.Value);
+        await Select.SetOpen(false);
+        await Task.Yield();
+        await Select.FocusTrigger();
+    }
+
+    [JSInvokable]
     public async Task HandleTriggerPointerSelect(string? value)
     {
         if (Select is null || string.IsNullOrWhiteSpace(value))
@@ -634,22 +641,6 @@ else
     {
         _isExiting.Value = false;
         return RequestRender();
-    }
-
-    private async Task HandleContentKeyDown(KeyboardEventArgs args)
-    {
-        if (args.IsComposing) return;
-        if (Select is null || args.CtrlKey || args.AltKey || args.MetaKey)
-            return;
-
-        if (args.Key is "ArrowUp" or "ArrowDown" or "Home" or "End" or "PageUp" or "PageDown")
-        {
-            await Select.HandleContentNavigation(args.Key);
-            return;
-        }
-
-        if (args.Key.Length == 1)
-            await Select.HandleContentTypeahead(args.Key);
     }
 
     [JSInvokable(nameof(HandleDelegatedContentKeyDown))]

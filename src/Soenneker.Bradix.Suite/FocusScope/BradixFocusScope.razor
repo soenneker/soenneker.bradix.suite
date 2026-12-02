@@ -1,6 +1,7 @@
 @using Soenneker.Atomics.ValueBools
 @namespace Soenneker.Bradix
 
+@using Soenneker.Blazor.Utils.Ids
 @using Microsoft.JSInterop
 @using System.Threading
 
@@ -10,10 +11,22 @@
 
 @inject IFocusScopeInterop FocusScopeInterop
 <div @ref="_element" @attributes="ScopeAttributes" >
-    @ChildContent
+    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
 </div>
 
 @code {
+    [CascadingParameter]
+    private BradixFocusScope? ParentScope { get; set; }
+
+    private string _scopeId = null!;
+    internal string OwnerPath { get; private set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        _scopeId = BlazorIdGenerator.New("bradix-focus-scope");
+        OwnerPath = ParentScope is null ? _scopeId : $"{ParentScope.OwnerPath} {_scopeId}";
+    }
+
     private ElementReference _element;
     private DotNetObjectReference<object>? _dotNetReference;
     private ValueAtomicBool _registered;
@@ -50,7 +63,7 @@
 
     private bool HasMountAutoFocusCallback => OnMountAutoFocus.HasDelegate || OnMountAutoFocusDetailed.HasDelegate;
 
-    private Dictionary<string, object> ScopeAttributes => BuildAttributes("tabindex", BradixAttributeValues.MinusOne);
+    private Dictionary<string, object> ScopeAttributes => BuildAttributes(("tabindex", BradixAttributeValues.MinusOne), ("data-bradix-focus-scope", _scopeId));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

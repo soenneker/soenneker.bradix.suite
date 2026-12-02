@@ -180,8 +180,13 @@
             if (!attributes.ContainsKey("aria-modal") && string.Equals(resolvedRole, "dialog", StringComparison.Ordinal) && Popover?.Modal == true)
                 attributes["aria-modal"] = "true";
 
-            if (!attributes.ContainsKey("aria-labelledby") && Popover?.RegisteredTitleId is not null)
-                attributes["aria-labelledby"] = Popover.RegisteredTitleId;
+            if (!attributes.ContainsKey("aria-labelledby") && !attributes.ContainsKey("aria-label") && Popover is not null)
+            {
+                if (Popover.RegisteredTitleId is not null)
+                    attributes["aria-labelledby"] = Popover.RegisteredTitleId;
+                else if (resolvedRole == "dialog" && Popover.HasTrigger)
+                    attributes["aria-labelledby"] = Popover.ResolvedTriggerId;
+            }
             if (Popover?.RegisteredDescriptionId is not null)
             {
                 attributes.TryGetValue("aria-describedby", out object? description);

@@ -16,6 +16,64 @@ public sealed class BradixSelectPlaywrightTests : BradixComponentPlaywrightTest
     }
 
     [Test]
+    public async ValueTask Select_preserves_keystrokes_from_a_control_inside_an_option(CancellationToken cancellationToken)
+    {
+        await using BrowserSession session = await CreateSession(cancellationToken: cancellationToken);
+        IPage page = session.Page;
+        await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/selects"));
+        ILocator trigger = page.Locator("[role='combobox'][aria-label='Fruit or vegetable']");
+        string original = await trigger.InnerTextAsync();
+        await trigger.ClickAsync();
+        ILocator banana = page.GetByRole(AriaRole.Option, new() { Name = "Banana", Exact = true }).First;
+        await banana.EvaluateAsync("""
+            option => {
+                const input = document.createElement('input');
+                input.setAttribute('aria-label', 'Option note');
+                option.append(input);
+                input.focus();
+            }
+            """);
+        ILocator input = page.GetByRole(AriaRole.Textbox, new() { Name = "Option note" });
+        await input.PressSequentiallyAsync("a b");
+        await input.PressAsync("Home");
+        await input.PressAsync("ArrowRight");
+        await input.PressAsync("Enter");
+        await Assertions.Expect(input).ToBeFocusedAsync();
+        await Assertions.Expect(input).ToHaveValueAsync("a b");
+        await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await Assertions.Expect(trigger).ToHaveTextAsync(original);
+        await banana.FocusAsync();
+        await banana.PressAsync("Enter");
+        await Assertions.Expect(trigger).ToContainTextAsync("Banana");
+    }
+
+    [Test]
+    public async ValueTask Select_escape_cancels_and_space_commits_the_focused_option(CancellationToken cancellationToken)
+    {
+        await using BrowserSession session = await CreateSession(cancellationToken: cancellationToken);
+        IPage page = session.Page;
+        await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/selects"));
+        ILocator trigger = page.GetByRole(AriaRole.Combobox, new() { Name = "Fruit or vegetable" });
+        string original = await trigger.InnerTextAsync();
+
+        await trigger.ClickAsync();
+        ILocator option = page.GetByRole(AriaRole.Option, new() { Name = "Banana", Exact = true }).First;
+        await option.FocusAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await Assertions.Expect(trigger).ToBeFocusedAsync();
+        await Assertions.Expect(trigger).ToHaveTextAsync(original);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToBeVisibleAsync();
+
+        await trigger.ClickAsync();
+        await option.FocusAsync();
+        await page.Keyboard.PressAsync("Space");
+        await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await Assertions.Expect(trigger).ToContainTextAsync("Banana");
+        await Assertions.Expect(trigger).ToBeFocusedAsync();
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async ValueTask Select_typeahead_tab_commits_and_moves_focus(bool backward, CancellationToken cancellationToken)
@@ -104,14 +162,8 @@ public sealed class BradixSelectPlaywrightTests : BradixComponentPlaywrightTest
         await Assertions.Expect(listBox)
                         .ToHaveAttributeAsync("data-state", "open");
 
-        var renderedOutsideMain = await page.EvaluateAsync<bool>(
-            "() => {" +
-            "const listbox = document.querySelector('[role=\"listbox\"][data-state=\"open\"]');" +
-            "const main = document.querySelector('main');" +
-            "return !!listbox && document.body.contains(listbox) && !!main && !main.contains(listbox);" +
-            "}");
-
-        await Assert.That(renderedOutsideMain).IsTrue();
+        await Assertions.Expect(page.Locator("main #component-overlays [role='listbox'][data-state='open']"))
+                        .ToHaveCountAsync(1);
 
         await ClickJustOutside(page, listBox);
 

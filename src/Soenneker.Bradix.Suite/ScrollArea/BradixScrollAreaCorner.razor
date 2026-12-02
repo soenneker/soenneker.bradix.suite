@@ -3,6 +3,7 @@
 @inherits BradixElement
 
 @implements IBradixScrollAreaCorner
+@implements IDisposable
 
 @if (ScrollArea.ShouldRenderCorner)
 {
@@ -17,6 +18,10 @@
 
     private Dictionary<string, object> CornerAttributes => BuildAttributes(
         ("style", BuildCornerStyle()));
+
+    protected override void OnInitialized() => ScrollArea.RegisterCorner();
+
+    public void Dispose() => ScrollArea.UnregisterCorner();
 
     private string BuildCornerStyle()
     {

@@ -11,6 +11,12 @@ const focusScopeHandlers = new WeakMap();
 const focusScopeElements = new Map();
 const focusScopeStack = [];
 
+function containsPortalTarget(scope, target) {
+  if (scope.contains(target)) return true;
+  const id = scope.getAttribute?.("data-bradix-focus-scope");
+  return !!id && !!target?.closest?.(`[data-bradix-focus-owners~="${id}"]`);
+}
+
 function invokeDotNetSafely(dotNetRef, methodName, fallbackValue, ...args) {
   try {
     const invocation = dotNetRef?.invokeMethodAsync?.(methodName, ...args);
@@ -25,7 +31,8 @@ function invokeDotNetSafely(dotNetRef, methodName, fallbackValue, ...args) {
 
 function addFocusScopeToStack(scope) {
   // Stack order runs from innermost to outermost, even if a parent registers late.
-  const index = focusScopeStack.findLastIndex(existing => containsOverlay(scope.element, existing.element));
+  const index = focusScopeStack.findLastIndex(existing =>
+    containsPortalTarget(scope.element, existing.element) || containsOverlay(scope.element, existing.element));
   if (index >= 0) {
     scope.paused = true;
     focusScopeStack.splice(index + 1, 0, scope);
@@ -73,7 +80,7 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
 
   const completeMountAutoFocusIfFocused = () => {
     const activeElement = document.activeElement;
-    if (activeElement && scope.element.contains(activeElement) && activeElement !== scope.element) {
+    if (activeElement && containsPortalTarget(scope.element, activeElement) && activeElement !== scope.element) {
       scope.awaitingMountAutoFocus = false;
       cancelMountAutoFocusRetries(scope);
       return true;
@@ -83,13 +90,13 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
   };
 
   const focusLastInsideScope = () => {
-    const target = scope.lastFocusedElement && scope.element.contains(scope.lastFocusedElement)
+    const target = scope.lastFocusedElement && containsPortalTarget(scope.element, scope.lastFocusedElement)
       ? scope.lastFocusedElement
       : scope.element;
 
     const restore = () => {
       const activeElement = document.activeElement;
-      if (!scope.paused && scope.trapped && (!activeElement || !scope.element.contains(activeElement))) {
+      if (!scope.paused && scope.trapped && (!activeElement || !containsPortalTarget(scope.element, activeElement))) {
         focusElement(target, true);
       }
     };
@@ -108,7 +115,7 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
     }
 
     const target = event.target;
-    if (scope.element.contains(target)) {
+    if (containsPortalTarget(scope.element, target)) {
       scope.lastFocusedElement = target;
     } else {
       focusLastInsideScope();
@@ -125,7 +132,7 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
       return;
     }
 
-    if (!scope.element.contains(relatedTarget)) {
+    if (!containsPortalTarget(scope.element, relatedTarget)) {
       focusLastInsideScope();
     }
   };
@@ -203,7 +210,7 @@ export async function registerFocusScope(element, dotNetRef, loop, trapped, prev
   addFocusScopeToStack(scope);
 
   const previous = scope.previouslyFocusedElement;
-  const hasFocusedCandidate = previous && scope.element.contains(previous);
+  const hasFocusedCandidate = previous && containsPortalTarget(scope.element, previous);
   if (!hasFocusedCandidate) {
     const mountAutoFocusPrevented = invokeMountAutoFocus
       ? await invokeDotNetSafely(dotNetRef, "HandleMountAutoFocus", false)

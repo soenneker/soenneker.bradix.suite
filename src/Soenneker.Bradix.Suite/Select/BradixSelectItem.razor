@@ -15,9 +15,8 @@
     <div @ref="_element"
          @onclick="(_cachedHandleClickDelegate ??= HandleClick)"
          @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)"
+         @onkeydown="@(Content is null ? (_standaloneKeyDown ??= HandleStandaloneKeyDown) : null)"
          @onblur="(_cachedHandleBlurDelegate ??= HandleBlur)"
-         @onkeydown="(_cachedHandleKeyDownDelegate ??= HandleKeyDown)"
-         @onkeydown:preventDefault="true"
          @onpointerdown="(_cachedHandlePointerDownDelegate ??= HandlePointerDown)"
          @onpointerup="(_cachedHandlePointerUpDelegate ??= HandlePointerUp)"
          @onpointermove="(_cachedHandlePointerMoveDelegate ??= HandlePointerMove)"
@@ -28,10 +27,10 @@
 </CascadingValue>
 
 @code {
+    private Func<KeyboardEventArgs, Task>? _standaloneKeyDown;
     private System.Func<MouseEventArgs, Task>? _cachedHandleClickDelegate;
     private System.Func<FocusEventArgs, Task>? _cachedHandleFocusDelegate;
     private System.Func<FocusEventArgs, Task>? _cachedHandleBlurDelegate;
-    private System.Func<KeyboardEventArgs, Task>? _cachedHandleKeyDownDelegate;
     private System.Func<PointerEventArgs, Task>? _cachedHandlePointerDownDelegate;
     private System.Func<PointerEventArgs, Task>? _cachedHandlePointerUpDelegate;
     private System.Func<PointerEventArgs, Task>? _cachedHandlePointerMoveDelegate;
@@ -231,9 +230,9 @@
         return RequestRender();
     }
 
-    private async Task HandleKeyDown(KeyboardEventArgs args)
+    private async Task HandleStandaloneKeyDown(KeyboardEventArgs args)
     {
-        if (args.IsComposing) return;
+        if (!_isFocused || args.IsComposing) return;
         if (Disabled || Select is null || args.CtrlKey || args.AltKey || args.MetaKey)
             return;
 

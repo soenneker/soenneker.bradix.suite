@@ -8,7 +8,11 @@ namespace Soenneker.Bradix;
 /// Renders children into a portal target in the DOM.
 /// </summary>
 public interface IBradixPortal : IAsyncDisposable {
-    /// <summary>CSS selector for the portal container element.</summary>
+    /// <summary>
+    /// CSS selector for the portal container. When omitted, a string cascaded under
+    /// <c>BradixPortalContainerSelector</c> supplies the default. Without either, the portal mounts in the document body.
+    /// An explicit <see cref="Container"/> has priority.
+    /// </summary>
     string? ContainerSelector { get; set; }
 
     /// <summary>Explicit container element reference.</summary>

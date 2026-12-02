@@ -6,11 +6,18 @@
 <section class="website-demo-page">
     <DemoExample File="Portals.razor" Index="0" Title="Render content in a portal">
     <section class="card website-demo-card stack stack--compact">
-            <BradixPortal>
+            <BradixPortal ContainerSelector="body">
                 <div class="portal-surface" role="region" aria-label="Portal example">
                     Portaled into body.
                 </div>
             </BradixPortal>
     </section>
+    </DemoExample>
+    <DemoExample File="Portals.razor" Index="1" Title="Render within the page landmark">
+        <BradixPortal>
+            <div class="portal-surface" role="region" aria-label="Scoped portal example">
+                Portaled into the page landmark.
+            </div>
+        </BradixPortal>
     </DemoExample>
 </section>

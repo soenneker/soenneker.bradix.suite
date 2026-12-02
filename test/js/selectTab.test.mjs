@@ -18,7 +18,7 @@ for (const backward of [false, true]) {
       removeEventListener: name => listeners.delete(name)
     };
     registerSelectContentKeyboard(content, { invokeMethodAsync: (...args) => { calls.push(args); return Promise.resolve(); } });
-    const event = { key: 'Tab', shiftKey: backward, preventDefault() { this.prevented = true; }, stopPropagation() {}, stopImmediatePropagation() {} };
+    const event = { target: content, key: 'Tab', shiftKey: backward, preventDefault() { this.prevented = true; }, stopPropagation() {}, stopImmediatePropagation() {} };
     listeners.get('keydown')(event);
     assert.equal(event.prevented, true);
     assert.deepEqual(calls, [['HandleContentTab', 'banana', backward]]);

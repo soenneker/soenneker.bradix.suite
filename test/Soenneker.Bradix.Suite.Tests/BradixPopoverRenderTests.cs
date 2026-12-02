@@ -56,6 +56,7 @@ public sealed class BradixPopoverRenderTests : BunitContext
         IElement dialog = cut.Find("[role='dialog']");
         await Assert.That(trigger.GetAttribute("aria-expanded")).IsEqualTo("true");
         await Assert.That(trigger.GetAttribute("aria-controls")).IsEqualTo(dialog.Id);
+        await Assert.That(dialog.GetAttribute("aria-labelledby")).IsEqualTo(trigger.Id);
         await Assert.That(dialog.GetAttribute("data-state")).IsEqualTo("open");
     }
 

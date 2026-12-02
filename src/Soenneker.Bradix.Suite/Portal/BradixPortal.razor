@@ -21,6 +21,12 @@
     private bool _lastContainerCaptured;
     private string? _lastContainerSelector;
 
+    [CascadingParameter(Name = "BradixPortalContainerSelector")]
+    private string? DefaultContainerSelector { get; set; }
+
+    [CascadingParameter]
+    private BradixFocusScope? FocusScope { get; set; }
+
     [Parameter]
     public string? ContainerSelector { get; set; }
 
@@ -28,18 +34,20 @@
     public ElementReference Container { get; set; }
 
     private Dictionary<string, object> PortalAttributes => BuildAttributes(
+        ("data-bradix-focus-owners", FocusScope?.OwnerPath),
         ("style", BradixStringCache.MergeStyle("display:contents;", Style, ref _mergedStyleCache0)));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_disposed.Read())
             return;
+        string? selector = ContainerSelector ?? DefaultContainerSelector;
         bool containerChanged = !_lastContainerCaptured || !EqualityComparer<ElementReference>.Default.Equals(_lastContainer, Container);
 
-        if (_mounted.Value && !firstRender && !containerChanged && string.Equals(_lastContainerSelector, ContainerSelector, StringComparison.Ordinal))
+        if (_mounted.Value && !firstRender && !containerChanged && string.Equals(_lastContainerSelector, selector, StringComparison.Ordinal))
             return;
 
-        await PortalInterop.MountPortal(_element, ContainerSelector, Container);
+        await PortalInterop.MountPortal(_element, selector, Container);
         if (_disposed.Read())
         {
             await PortalInterop.UnmountPortal(_element);
@@ -48,7 +56,7 @@
         _mounted.Value = true;
         _lastContainer = Container;
         _lastContainerCaptured = true;
-        _lastContainerSelector = ContainerSelector;
+        _lastContainerSelector = selector;
     }
 
     public async ValueTask DisposeAsync()
