@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
@@ -65,7 +64,7 @@ public sealed class BradixAlertDialogRenderTests : BunitContext
         }));
         cut.Render();
         await Assert.That(callbacks).IsEqualTo(1);
-        await Assert.That(_module.Invocations.Count(i => i.Identifier is "focusElementPreventScroll" or "focusFirstMatchingDescendant")).IsEqualTo(0);
+        await Assert.That(await cut.InvokeAsync(() => _module.Invocations["focusElementPreventScroll"].Count + _module.Invocations["focusFirstMatchingDescendant"].Count)).IsEqualTo(0);
     }
 
     [Test]
@@ -105,8 +104,8 @@ public sealed class BradixAlertDialogRenderTests : BunitContext
         await Assert.That(cancel.GetAttribute("aria-label")).IsNull();
         await Assert.That(action.GetAttribute("aria-label")).IsNull();
 
-        await Assert.That(_module.Invocations.Any(invocation => invocation.Identifier == "registerHideOthers")).IsTrue();
-        await Assert.That(_module.Invocations.Any(invocation => invocation.Identifier == "registerRemoveScroll")).IsTrue();
+        await Assert.That(await cut.InvokeAsync(() => _module.Invocations["registerHideOthers"].Count)).IsGreaterThan(0);
+        await Assert.That(await cut.InvokeAsync(() => _module.Invocations["registerRemoveScroll"].Count)).IsGreaterThan(0);
     }
 
     [Test]
