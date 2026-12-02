@@ -40,8 +40,20 @@ public sealed class BradixTooltipPlaywrightTests : BradixComponentPlaywrightTest
             }
             """);
         await Assert.That(retainedFocus).IsTrue();
-        await dialogTrigger.EvaluateAsync("trigger => trigger.focus()");
-        await Assertions.Expect(dialogTrigger).Not.ToBeFocusedAsync();
+        bool containedFocus = await page.EvaluateAsync<bool>("""
+            () => {
+                const outside = document.createElement('button');
+                document.body.append(outside);
+                try {
+                    outside.focus();
+                    return document.activeElement !== outside &&
+                        !!document.activeElement?.closest('[data-bradix-focus-scope], [data-bradix-focus-owners]');
+                } finally {
+                    outside.remove();
+                }
+            }
+            """);
+        await Assert.That(containedFocus).IsTrue();
         await Assertions.Expect(dialog).ToBeVisibleAsync();
     }
 

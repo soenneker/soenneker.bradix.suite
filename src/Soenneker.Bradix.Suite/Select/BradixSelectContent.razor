@@ -510,16 +510,8 @@ else
     }
 
     [JSInvokable]
-    public async Task HandleOptionActivation(string? value)
-    {
-        if (Select?.CurrentOpen != true || Select.FindEnabledItem(value) is not { } item)
-            return;
-
-        await Select.SetValue(item.Value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
-    }
+    public Task HandleOptionActivation(string? value) =>
+        Select?.CurrentOpen == true ? Select.ActivateItem(value) : Task.CompletedTask;
 
     [JSInvokable]
     public async Task HandleTriggerPointerSelect(string? value)
@@ -528,10 +520,7 @@ else
             return;
 
         Select.ClearTriggerPointerDownPosition();
-        await Select.SetValue(value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
+        await Select.ActivateItem(value);
     }
 
     [JSInvokable]

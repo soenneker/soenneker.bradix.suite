@@ -365,6 +365,17 @@
         await RequestRender();
     }
 
+    internal async Task ActivateItem(string? value)
+    {
+        if (FindEnabledItem(value) is not { } item)
+            return;
+
+        await SetValue(item.Value);
+        await SetOpen(false);
+        await Task.Yield();
+        await FocusTrigger();
+    }
+
     internal async Task CommitTabSelection(string? value)
     {
         IBradixSelectCollectionItem? item = FindEnabledItem(value);
@@ -688,7 +699,7 @@
         return null;
     }
 
-    internal IBradixSelectCollectionItem? FindEnabledItem(string? value)
+    private IBradixSelectCollectionItem? FindEnabledItem(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return null;

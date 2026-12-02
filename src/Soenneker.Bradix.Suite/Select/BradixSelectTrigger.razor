@@ -167,10 +167,7 @@
 
         _suppressClick.Value = true;
         Select.ClearTriggerPointerDownPosition();
-        await Select.SetValue(value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
+        await Select.ActivateItem(value);
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs args)
@@ -224,9 +221,6 @@
             return;
 
         Select.ClearTriggerPointerDownPosition();
-        await Select.SetValue(value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
+        await Select.ActivateItem(value);
     }
 }

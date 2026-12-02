@@ -15,7 +15,7 @@
     <div @ref="_element"
          @onclick="(_cachedHandleClickDelegate ??= HandleClick)"
          @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)"
-         @onkeydown="@(Content is null ? (_standaloneKeyDown ??= HandleStandaloneKeyDown) : null)"
+         @onkeydown="@(Content is null ? EventCallback.Factory.Create(this, _standaloneKeyDown ??= HandleStandaloneKeyDown) : default(EventCallback<KeyboardEventArgs>))"
          @onblur="(_cachedHandleBlurDelegate ??= HandleBlur)"
          @onpointerdown="(_cachedHandlePointerDownDelegate ??= HandlePointerDown)"
          @onpointerup="(_cachedHandlePointerUpDelegate ??= HandlePointerUp)"
@@ -202,10 +202,7 @@
         if (Disabled || Select is null || _pointerType == "mouse")
             return;
 
-        await Select.SetValue(Value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
+        await Select.ActivateItem(Value);
     }
 
     private Task HandleFocus(FocusEventArgs _)
@@ -232,8 +229,7 @@
 
     private async Task HandleStandaloneKeyDown(KeyboardEventArgs args)
     {
-        if (!_isFocused || args.IsComposing) return;
-        if (Disabled || Select is null || args.CtrlKey || args.AltKey || args.MetaKey)
+        if (!_isFocused || args.IsComposing || Disabled || Select is null || args.CtrlKey || args.AltKey || args.MetaKey)
             return;
 
         bool isTypingAhead = Select.HasActiveTypeahead;
@@ -243,10 +239,7 @@
 
         if (args.Key is " " or "Spacebar" or "Enter")
         {
-            await Select.SetValue(Value);
-            await Select.SetOpen(false);
-            await Task.Yield();
-            await Select.FocusTrigger();
+            await Select.ActivateItem(Value);
             return;
         }
 
@@ -286,10 +279,7 @@
             }
         }
 
-        await Select.SetValue(Value);
-        await Select.SetOpen(false);
-        await Task.Yield();
-        await Select.FocusTrigger();
+        await Select.ActivateItem(Value);
     }
 
     private async Task HandlePointerMove(PointerEventArgs args)
