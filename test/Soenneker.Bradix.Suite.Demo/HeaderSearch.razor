@@ -3,11 +3,20 @@
 @if (_configuration is not null)
 {
     <Div Class="bradix-search">
-        <CloudflareAiSearch Configuration="_configuration" />
+        <ErrorBoundary @ref="_searchBoundary">
+            <ChildContent><CloudflareAiSearch Configuration="_configuration" /></ChildContent>
+            <ErrorContent>
+                <button type="button" @onclick="RetrySearch">Retry search</button>
+            </ErrorContent>
+        </ErrorBoundary>
     </Div>
 }
 
 @code {
+    private ErrorBoundary? _searchBoundary;
+
+    private void RetrySearch() => _searchBoundary?.Recover();
+
     private CloudflareAiSearchBarConfiguration? _configuration;
 
     protected override void OnInitialized()

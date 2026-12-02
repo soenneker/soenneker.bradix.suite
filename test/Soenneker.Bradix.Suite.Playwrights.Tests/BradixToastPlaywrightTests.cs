@@ -89,7 +89,9 @@ public sealed class BradixToastPlaywrightTests : BradixComponentPlaywrightTest
     }
 
     [Test]
-    public async ValueTask Toast_demo_swipe_right_dismisses_toast(CancellationToken cancellationToken)
+    [Arguments(10, true)]
+    [Arguments(150, false)]
+    public async ValueTask Toast_dismisses_only_on_a_predominantly_rightward_swipe(int endY, bool dismisses, CancellationToken cancellationToken)
     {
         await using BrowserSession session = await CreateSession(cancellationToken: cancellationToken);
         IPage page = session.Page;
@@ -111,9 +113,9 @@ public sealed class BradixToastPlaywrightTests : BradixComponentPlaywrightTest
         });
         await toast.DispatchEventAsync("pointermove", new
         {
-            button = 0,
+            buttons = 1,
             clientX = 90,
-            clientY = 10,
+            clientY = endY,
             pointerId = 21,
             pointerType = "mouse"
         });
@@ -121,12 +123,15 @@ public sealed class BradixToastPlaywrightTests : BradixComponentPlaywrightTest
         {
             button = 0,
             clientX = 90,
-            clientY = 10,
+            clientY = endY,
             pointerId = 21,
             pointerType = "mouse"
         });
 
-        await Assertions.Expect(toast).Not.ToBeVisibleAsync();
+        if (dismisses)
+            await Assertions.Expect(toast).Not.ToBeVisibleAsync();
+        else
+            await Assertions.Expect(toast).ToBeVisibleAsync();
     }
 }
 

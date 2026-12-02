@@ -10,7 +10,7 @@
         <Div Class="bradix-header-actions">
             <HeaderSearch />
             <Anchor Href="https://github.com/soenneker/soenneker.bradix.suite" Class="header-link">GitHub ↗</Anchor>
-            <Button Variant="ButtonVariant.Ghost" OnClick="ToggleTheme" aria-label="Toggle theme">@(_isDark ? "Light" : "Dark")</Button>
+            <Button Variant="ButtonVariant.Ghost" OnClick="ToggleTheme">@(_isDark ? "Light theme" : "Dark theme")</Button>
             <Button Variant="ButtonVariant.Outline" Class="mobile-menu" OnClick="ToggleMenu" aria-expanded="@(_menuOpen ? "true" : "false")" aria-controls="component-navigation">Components</Button>
         </Div>
     </header>

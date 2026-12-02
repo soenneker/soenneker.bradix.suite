@@ -12,9 +12,9 @@
     </Div>
 </Div>
 <Div Class="feature-grid">
-    <Div><Span Class="feature-number">01</Span><H3>Accessible by design</H3><Paragraph>Keyboard navigation, focus management, and ARIA semantics built into the patterns that need them.</Paragraph></Div>
-    <Div><Span Class="feature-number">02</Span><H3>Unstyled. On purpose.</H3><Paragraph>Your classes, your tokens, your visual language. A flexible foundation for a design system that feels like you.</Paragraph></Div>
-    <Div><Span Class="feature-number">03</Span><H3>Compose with Razor</H3><Paragraph>Small, predictable parts with controlled and uncontrolled state. Adopt one primitive or build with the whole suite.</Paragraph></Div>
+    <Div><Span Class="feature-number">01</Span><H2>Accessible by design</H2><Paragraph>Keyboard navigation, focus management, and ARIA semantics built into the patterns that need them.</Paragraph></Div>
+    <Div><Span Class="feature-number">02</Span><H2>Unstyled. On purpose.</H2><Paragraph>Your classes, your tokens, your visual language. A flexible foundation for a design system that feels like you.</Paragraph></Div>
+    <Div><Span Class="feature-number">03</Span><H2>Compose with Razor</H2><Paragraph>Small, predictable parts with controlled and uncontrolled state. Adopt one primitive or build with the whole suite.</Paragraph></Div>
 </Div>
 <Section Class="getting-started">
     <H2>Based on Radix UI. Made for Blazor.</H2>
@@ -24,9 +24,12 @@
 <Section Id="installation" Class="getting-started">
     <H2>Install Bradix in your Blazor app</H2>
     <Paragraph>Install the package, register the suite, and import the components.</Paragraph>
-    <CodeViewer Text="@InstallCode" Language="shell" MinLines="1" MaxLines="3" />
-    <CodeViewer Text="@SetupCode" Language="csharp" MinLines="2" MaxLines="5" />
-    <CodeViewer Text="@ImportCode" Language="razor" MinLines="1" MaxLines="3" />
+    <PreCode Language="shell">@InstallCode</PreCode>
+    <CopyButton Text="@InstallCode" CopyLabel="Copy install command" />
+    <PreCode Language="csharp">@SetupCode</PreCode>
+    <CopyButton Text="@SetupCode" CopyLabel="Copy service registration" />
+    <PreCode Language="razor">@ImportCode</PreCode>
+    <CopyButton Text="@ImportCode" CopyLabel="Copy namespace import" />
 </Section>
 <Section Class="component-directory">
     <Div Class="directory-heading"><H2>Explore Blazor components and Razor examples</H2><Paragraph>Live examples. Real Razor. Ready to make your own.</Paragraph></Div>

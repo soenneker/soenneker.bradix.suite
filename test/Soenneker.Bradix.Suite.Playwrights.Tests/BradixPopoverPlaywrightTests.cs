@@ -21,7 +21,7 @@ public sealed class BradixPopoverPlaywrightTests : BradixComponentPlaywrightTest
 
         await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/popovers"));
 
-        ILocator trigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Open custom listbox", Exact = true });
+        ILocator trigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "List frameworks", Exact = true });
         await trigger.ClickAsync();
         await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
 
@@ -121,7 +121,7 @@ public sealed class BradixPopoverPlaywrightTests : BradixComponentPlaywrightTest
 
         await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/popovers"));
 
-        ILocator customRoleTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Open custom listbox", Exact = true });
+        ILocator customRoleTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "List frameworks", Exact = true });
         await customRoleTrigger.ClickAsync();
         await Assertions.Expect(customRoleTrigger).ToHaveAttributeAsync("aria-expanded", "true");
         await customRoleTrigger.ClickAsync();
@@ -152,13 +152,13 @@ public sealed class BradixPopoverPlaywrightTests : BradixComponentPlaywrightTest
 
         await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/popovers"));
 
-        ILocator customRoleTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Open custom listbox", Exact = true });
+        ILocator customRoleTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "List frameworks", Exact = true });
         await customRoleTrigger.ClickAsync();
         await Assertions.Expect(customRoleTrigger).ToHaveAttributeAsync("aria-expanded", "true");
 
         ILocator toggle = page.Locator("#popover-controlled-toggle");
         ILocator state = page.Locator("#popover-controlled-state");
-        ILocator controlledTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Edit controlled dimensions", Exact = true });
+        ILocator controlledTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Edit dimensions", Exact = true });
         ILocator controlledContent = page.Locator(".popover-demo__content[data-state='open']").Filter(new LocatorFilterOptions { HasText = "Controlled dimensions" });
 
         await toggle.ClickAsync();
@@ -178,7 +178,7 @@ public sealed class BradixPopoverPlaywrightTests : BradixComponentPlaywrightTest
 
         ILocator toggle = page.Locator("#popover-controlled-toggle");
         ILocator state = page.Locator("#popover-controlled-state");
-        ILocator controlledTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Edit controlled dimensions", Exact = true });
+        ILocator controlledTrigger = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Edit dimensions", Exact = true });
         ILocator controlledContent = page.Locator(".popover-demo__content[data-state='open']").Filter(new LocatorFilterOptions { HasText = "Controlled dimensions" });
 
         await toggle.ClickAsync();

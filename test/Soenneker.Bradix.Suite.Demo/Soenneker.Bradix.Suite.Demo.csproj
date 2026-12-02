@@ -6,11 +6,10 @@
         <Platforms>AnyCPU</Platforms>
         <NoWarn>$(NoWarn);1591</NoWarn>
         <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-        <QuarkSuiteVersion>4.0.1425</QuarkSuiteVersion>
         <UseLocalQuarkProject Condition="'$(UseLocalQuarkProject)' == ''">false</UseLocalQuarkProject>
         <LocalQuarkProject Condition="'$(LocalQuarkProject)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\Quark\soenneker.quark.suite\src\Soenneker.Quark.Suite\Soenneker.Quark.Suite.csproj</LocalQuarkProject>
         <TailwindGeneratorBuildEnabled>true</TailwindGeneratorBuildEnabled>
-        <TailwindManifestPath Condition="'$(UseLocalQuarkProject)' != 'true'">$(NuGetPackageRoot)soenneker.quark.suite/$(QuarkSuiteVersion)/tailwind/quark-suite-tailwind-manifest.txt</TailwindManifestPath>
+        <TailwindManifestPath Condition="'$(UseLocalQuarkProject)' != 'true'">$(PkgSoenneker_Quark_Suite)/tailwind/quark-suite-tailwind-manifest.txt</TailwindManifestPath>
         <TailwindManifestPath Condition="'$(UseLocalQuarkProject)' == 'true'">$([System.IO.Path]::GetDirectoryName('$(LocalQuarkProject)'))\tailwind\quark-suite-tailwind-manifest.txt</TailwindManifestPath>
         <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
         <RazorSitemapBaseUrl>https://bradix.soenneker.com/</RazorSitemapBaseUrl>
@@ -32,17 +31,17 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.0" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Gen.Razor.Sitemaps" Version="11.0.209">
+        <PackageReference Include="Soenneker.Gen.Razor.Sitemaps" Version="11.0.210">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Soenneker.Serilog.Sinks.Browser.Blazor" Version="11.0.465" />
-        <PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.352" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1827" Condition="'$(UseLocalQuarkProject)' != 'true'" />
+        <PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.354" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1829" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
         <ProjectReference Include="$(LocalQuarkProject)" Condition="'$(UseLocalQuarkProject)' == 'true'" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.375" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.362" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.344" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.377" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.363" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.346" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

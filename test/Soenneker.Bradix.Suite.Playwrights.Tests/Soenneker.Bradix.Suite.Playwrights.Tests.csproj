@@ -22,7 +22,7 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Playwrights.Extensions.TestPages" Version="11.0.138" />
-        <PackageReference Include="Soenneker.Playwrights.Tests.Unit" Version="11.0.474" />
+        <PackageReference Include="Soenneker.Playwrights.Tests.Unit" Version="11.0.476" />
         <PackageReference Include="TUnit" Version="1.90.2" />
     </ItemGroup>
     <ItemGroup>

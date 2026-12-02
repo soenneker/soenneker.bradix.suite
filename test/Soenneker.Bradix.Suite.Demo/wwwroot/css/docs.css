@@ -47,7 +47,7 @@ a:hover { color: inherit; }
 .secondary-link { color: var(--foreground); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 30px 0 38px; border-block: 1px solid var(--border); }
 .feature-number { color: var(--muted-foreground); font-family: monospace; font-size: 11px; }
-.feature-grid h3 { font-size: 14px; font-weight: 600; margin: 14px 0 10px; }
+.feature-grid h2 { font-size: 14px; font-weight: 600; margin: 14px 0 10px; }
 .feature-grid p { font-size: 13px; line-height: 1.8; color: var(--muted-foreground); }
 .getting-started { display: flex; flex-direction: column; gap: 15px; margin: 46px 0; scroll-margin-top: 95px; }
 .getting-started h2, .directory-heading h2 { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
@@ -59,6 +59,7 @@ a:hover { color: inherit; }
 .component-card:hover { background: var(--muted); }
 .component-card strong { font-size: 14px; display: flex; justify-content: space-between; }
 .component-card p { color: var(--muted-foreground); font-size: 12px; margin-top: 8px; line-height: 1.6; }
+.getting-started p a, .bradix-footer a { text-decoration: underline; }
 .bradix-footer { border-top: 1px solid var(--border); margin-top: 64px; padding: 22px 0; font-size: 11px; color: var(--muted-foreground); }
 .mobile-menu { display: none; }
 .skip-link { position: fixed; left: 12px; top: -100px; z-index: 100; padding: 10px 16px; background: var(--background); border: 1px solid var(--border); }

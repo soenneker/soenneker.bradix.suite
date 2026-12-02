@@ -53,7 +53,7 @@
         <div class="popover-demo__fields">
             <div style="display:flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
                 <button id="popover-controlled-toggle"
-                        class="popover-demo__icon-button"
+                        class="popover-demo__icon-button popover-demo__text-trigger"
                         type="button"
                         @onclick="ToggleControlledPopover">
                     Toggle controlled popover
@@ -62,9 +62,8 @@
             </div>
 
             <BradixPopover Open="@_controlledOpen" OpenChanged="HandleControlledOpenChanged">
-                <BradixPopoverTrigger Class="popover-demo__icon-button"
-                                      Style="width:35px;min-width:35px;height:35px;border-radius:9999px;background:white;color:var(--violet-11);box-shadow:0 2px 10px var(--black-a7);font-size:15px;"
-                                      aria-label="Edit controlled dimensions">
+                <BradixPopoverTrigger Class="popover-demo__icon-button popover-demo__text-trigger"
+                                      aria-label="Edit dimensions">
                     Edit dimensions
                 </BradixPopoverTrigger>
                 <BradixPopoverPortal>
@@ -86,9 +85,8 @@
     <DemoExample File="Popovers.razor" Index="2" Title="Popover with a custom listbox role">
     <section class="card website-demo-card">
         <BradixPopover>
-            <BradixPopoverTrigger Class="popover-demo__icon-button"
-                                  Style="width:35px;min-width:35px;height:35px;border-radius:9999px;background:white;color:var(--violet-11);box-shadow:0 2px 10px var(--black-a7);font-size:15px;"
-                                  aria-label="Open custom listbox">
+            <BradixPopoverTrigger Class="popover-demo__icon-button popover-demo__text-trigger"
+                                  aria-label="List frameworks">
                 List
             </BradixPopoverTrigger>
             <BradixPopoverPortal>

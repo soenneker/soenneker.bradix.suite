@@ -39,7 +39,7 @@
                 <div style="display: flex; width: max-content; gap: 0.75rem; padding: 0.75rem;">
                     @foreach ((string Title, string Description) release in Releases)
                     {
-                        <article style="width: 11rem; flex: 0 0 auto; border: 1px solid var(--gray-a6); border-radius: 0.75rem; padding: 0.75rem; background: white;">
+                        <article style="width: 11rem; flex: 0 0 auto; border: 1px solid var(--gray-a6); border-radius: 0.75rem; padding: 0.75rem; background: var(--card);">
                             <div style="font-weight: 600;">@release.Title</div>
                             <div style="font-size: 0.875rem; color: var(--gray-11);">@release.Description</div>
                         </article>

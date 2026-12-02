@@ -294,7 +294,7 @@ export function registerToastSwipe(toast, direction, threshold, notifyStart, not
     const startBuffer = state.startBuffer;
 
     if (!state.started) {
-      if (!isSwipeDeltaInDirection(moveX, moveY, direction, startBuffer)) {
+      if (!isSwipeDeltaInDirection(x, y, direction, startBuffer)) {
         if (Math.abs(x) > startBuffer || Math.abs(y) > startBuffer) {
           reset(true);
         }

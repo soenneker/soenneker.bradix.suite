@@ -34,7 +34,7 @@
     --demo-light-violet-7: #c4b5fd;
     --demo-light-violet-9: #6e56cf;
     --demo-light-violet-10: #644fc1;
-    --demo-light-violet-11: #6e56cf;
+    --demo-light-violet-11: #503b9e;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
     --space-4: 1rem;
@@ -44,6 +44,30 @@
     --space-8: 2rem;
     --space-10: 2.5rem;
     --space-12: 3rem;
+}
+
+html.dark .portal-surface,
+html.dark .collapsible-demo__repository,
+html.dark .scroll-area-root,
+html.dark .tabs-content,
+html.dark button.tabs-trigger,
+html.dark button.popover-demo__icon-button {
+    background-color: var(--card);
+    color: var(--card-foreground);
+}
+
+button.popover-demo__text-trigger {
+    width: auto;
+    min-width: 35px;
+    padding-inline: 0.75rem;
+}
+
+html.dark .tabs-content .dialog-demo__label,
+html.dark .tabs-content .dialog-demo__input,
+html.dark .scroll-area-demo__heading,
+html.dark #popover-controlled-toggle,
+html.dark button.tabs-trigger[data-state="active"] {
+    color: var(--foreground);
 }
 
 html.dark {
@@ -299,7 +323,7 @@ input[type="url"],
 input:not([type]),
 select,
 textarea,
-.text-input,
+.bradix-text-input,
 input.primitive__trigger,
 textarea.primitive__trigger,
 select.primitive__trigger {
@@ -1206,7 +1230,7 @@ input[type="radio"] {
     outline: none;
 }
 
-.otp-slot.text-input {
+.otp-slot.bradix-text-input {
     width: 2rem;
     min-height: 2rem;
     padding: 0;
@@ -1239,7 +1263,7 @@ input[type="radio"] {
     border-left: 3px solid var(--blue-a7, rgba(37, 99, 235, 0.28));
     border-radius: var(--radius-md);
     background: var(--surface-muted);
-    color: var(--text-muted);
+    color: var(--text-default);
 }
 
 .tooltip-arrow-shape {
@@ -1583,7 +1607,7 @@ input[type="radio"] {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     background: var(--surface-muted);
-    color: var(--text-muted);
+    color: var(--text-default);
 }
 
 .primitive {
@@ -1993,7 +2017,7 @@ button.collapsible-demo__icon-button {
 }
 
 .collapsible-demo__text {
-    color: var(--demo-light-violet-11);
+    color: var(--foreground);
     font-size: 15px;
     line-height: 25px;
 }
