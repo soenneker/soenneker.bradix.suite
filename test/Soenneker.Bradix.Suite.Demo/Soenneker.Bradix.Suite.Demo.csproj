@@ -36,12 +36,12 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Soenneker.Serilog.Sinks.Browser.Blazor" Version="11.0.471" />
-        <PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.361" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1841" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
+        <PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.362" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1842" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
         <ProjectReference Include="$(LocalQuarkProject)" Condition="'$(UseLocalQuarkProject)' == 'true'" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.384" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.385" PrivateAssets="all" />
         <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.373" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.353" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.354" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
