@@ -35,12 +35,12 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Soenneker.Serilog.Sinks.Browser.Blazor" Version="11.0.471" />
+        <PackageReference Include="Soenneker.Serilog.Sinks.Browser.Blazor" Version="11.0.472" />
         <PackageReference Include="Soenneker.Quark.Gen.Lucide" Version="11.0.363" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1844" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
+        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1845" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
         <ProjectReference Include="$(LocalQuarkProject)" Condition="'$(UseLocalQuarkProject)' == 'true'" />
         <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.388" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.375" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.376" PrivateAssets="all" />
         <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.356" PrivateAssets="all" />
     </ItemGroup>
 
@@ -63,6 +63,6 @@
         </ItemGroup>
     </Target>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1028" />
+        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1031" />
     </ItemGroup>
 </Project>
