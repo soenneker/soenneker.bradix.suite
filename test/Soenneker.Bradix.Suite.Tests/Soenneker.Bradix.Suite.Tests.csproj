@@ -29,7 +29,7 @@
     <ItemGroup>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.Test" Version="11.0.350" />
+        <PackageReference Include="Soenneker.Utils.Test" Version="11.0.351" />
         <PackageReference Include="Soenneker.Blazor.MockJsRuntime" Version="11.0.372" />
     </ItemGroup>
   <ItemGroup>
@@ -38,7 +38,7 @@
         <ProjectReference Include="..\..\..\..\Lepton\soenneker.lepton.suite\src\Soenneker.Lepton.Gen.Parameters\Soenneker.Lepton.Gen.Parameters.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Node.Util" Version="11.0.465" />
+        <PackageReference Include="Soenneker.Node.Util" Version="11.0.467" />
     </ItemGroup>
 </Project>
 
