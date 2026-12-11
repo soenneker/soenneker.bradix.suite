@@ -94,11 +94,23 @@ internal static class BradixSliderMath
 
         for (var i = 0; i < values.Count - 1; i++)
         {
-            if ((values[i + 1] - values[i]) < minStepsBetweenValues)
+            if (IsGapTooSmall(values[i], values[i + 1], minStepsBetweenValues))
                 return false;
         }
 
         return true;
+    }
+
+    internal static bool IsGapTooSmall(double lower, double upper, double minimumGap)
+    {
+        double gap = upper - lower;
+        if (!(gap < minimumGap)) return false;
+        if (gap <= 0 || !double.IsFinite(minimumGap)) return true;
+
+        // Subtracting adjacent decimal grid points (e.g. 0.3 - 0.2) can lose low bits.
+        double scale = Math.Max(Math.Abs(lower), Math.Abs(upper));
+        double tolerance = Math.Min(minimumGap * 1e-9, scale * 4.440892098500626e-16);
+        return minimumGap - gap > tolerance;
     }
 
     public static int GetDecimalCount(double value)

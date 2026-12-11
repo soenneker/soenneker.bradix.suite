@@ -23,6 +23,27 @@ public sealed class BradixPerformanceRegressionTests : BunitContext
     }
 
     [Test]
+    public async Task Optional_attributes_size_only_live_entries_and_forward_case_insensitively(CancellationToken cancellationToken)
+    {
+        var probe = new BradixAttributeProbe();
+        var empty = probe.BuildOptional(null);
+        var populated = probe.BuildOptional("button");
+        await Assert.That(empty.EnsureCapacity(0)).IsEqualTo(0);
+        await Assert.That(populated.EnsureCapacity(0)).IsEqualTo(new Dictionary<string, object>(1).EnsureCapacity(0));
+        for (int i = 0; i < 100; i++) probe.BuildOptional("button");
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) probe.BuildOptional("button");
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        await Assert.That(allocated).IsEqualTo(0L);
+
+        probe.Configure(additionalAttributes: new Dictionary<string, object> { ["ARIA-expanded"] = "false" });
+        var forwarded = probe.Forward();
+        forwarded["aria-expanded"] = "true";
+        await Assert.That(forwarded.Count).IsEqualTo(1);
+        await Assert.That(forwarded["ARIA-expanded"]).IsEqualTo("true");
+    }
+
+    [Test]
     public async Task Attribute_buffers_preserve_previous_render_and_observe_mutation(CancellationToken cancellationToken)
     {
         var additionalClass = new MutableAttributeText("first");
@@ -120,6 +141,39 @@ public sealed class BradixPerformanceRegressionTests : BunitContext
         var invocation = _module.Invocations.Last(c => c.Identifier is "registerPopperContent" or "updatePopperContent");
         var options = (JsonElement)invocation.Arguments[invocation.Identifier == "registerPopperContent" ? 4 : 2]!;
         await Assert.That(options.GetProperty("collisionBoundarySelectors")[1].GetString()).IsEqualTo("#changed");
+    }
+
+    [Test]
+    public async Task Slider_respects_fractional_minimum_and_decimal_gaps(CancellationToken cancellationToken)
+    {
+        var callbacks = new List<IReadOnlyList<double>>();
+        var cut = Render<BradixSlider>(p => p.Add(c => c.Min, .05).Add(c => c.Max, 1.05)
+            .Add(c => c.Step, .1).Add(c => c.ValuesChanged, values => callbacks.Add(values)));
+        await cut.InvokeAsync(() => cut.Instance.HandlePointerStart(.2, 0, -1));
+        await Assert.That(callbacks.Single()[0]).IsEqualTo(.25);
+
+        var range = Render<BradixSlider>(p => p.Add(c => c.DefaultValues, new double[] { .1, .3 })
+            .Add(c => c.Max, 1).Add(c => c.Step, .1).Add(c => c.MinStepsBetweenThumbs, 1)
+            .Add(c => c.ValuesChanged, values => callbacks.Add(values)));
+        await range.InvokeAsync(() => range.Instance.HandlePointerStart(.1, 0, 0));
+        await range.InvokeAsync(() => range.Instance.HandlePointerMove(.2, 0));
+        await range.InvokeAsync(() => range.Instance.HandlePointerMove(.3, 0));
+        await Assert.That(callbacks.Count).IsEqualTo(2);
+        await Assert.That(callbacks[1][0]).IsEqualTo(.2);
+    }
+
+    [Test]
+    public async Task Slider_cancel_keeps_restored_state_private(CancellationToken cancellationToken)
+    {
+        var callbacks = new List<IReadOnlyList<double>>();
+        var cut = Render<BradixSlider>(p => p.Add(c => c.DefaultValues, new double[] { 10 })
+            .Add(c => c.ValuesChanged, values => callbacks.Add(values)));
+        await cut.InvokeAsync(() => cut.Instance.HandlePointerStart(.2, 0, -1));
+        await cut.InvokeAsync(cut.Instance.HandlePointerCancel);
+        await Assert.That(callbacks[1][0]).IsEqualTo(10);
+        ((double[])callbacks[1])[0] = 99;
+        await cut.InvokeAsync(() => cut.Instance.HandlePointerStart(.1, 0, -1));
+        await Assert.That(callbacks.Count).IsEqualTo(2);
     }
 
     [Test]

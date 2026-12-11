@@ -123,6 +123,31 @@ public static class BradixTypeaheadMatcher
         return normalized.Length == search.Length ? search : normalized.ToString();
     }
 
+    internal static TItem? FindNextRegisteredItem<TItem>(BradixCollectionRegistry<TItem> items, string search,
+        TItem? current, string? currentKey, Func<TItem, string?> enabledText) where TItem : class
+    {
+        int count = items.Count;
+        if (count == 0 || string.IsNullOrEmpty(search)) return null;
+
+        // Start at the registered item and wrap once. A replaced or disabled
+        // current item has no position in the enabled collection.
+        int index = currentKey is null ? -1 : items.IndexOf(currentKey);
+        if (index < 0 || !ReferenceEquals(items.At(index), current)) index = 0;
+
+        ReadOnlySpan<char> prefix = GetNormalizedSearch(search);
+        for (int remaining = count; remaining > 0; remaining--)
+        {
+            TItem item = items.At(index)!;
+            bool isCurrent = ReferenceEquals(item, current);
+            if ((!isCurrent || prefix.Length != 1) &&
+                enabledText(item).AsSpan().StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return isCurrent ? null : item;
+
+            if (++index == count) index = 0;
+        }
+        return null;
+    }
+
     internal static ReadOnlySpan<char> GetNormalizedSearch(string search)
     {
         if (search.Length <= 1)

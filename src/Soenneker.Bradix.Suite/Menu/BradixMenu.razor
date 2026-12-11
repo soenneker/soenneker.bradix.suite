@@ -137,6 +137,9 @@
 
     internal void UnregisterItem(IBradixMenuRovingItem item)
     {
+        if (!_items.TryGet(item.TabStopId, out var registered) || !ReferenceEquals(registered, item))
+            return;
+
         _items.Unregister(item.TabStopId);
         EnsureCurrentTabStopId();
     }
@@ -436,47 +439,8 @@
         return null;
     }
 
-    private IBradixMenuRovingItem? FindNextTypeaheadItem(string search, IBradixMenuRovingItem? currentItem)
-    {
-        int enabledCount = CountEnabledItems(currentItem, out int currentIndex);
-        if (enabledCount == 0 || string.IsNullOrEmpty(search))
-            return null;
-
-        ReadOnlySpan<char> normalizedSearch = BradixTypeaheadMatcher.GetNormalizedSearch(search);
-        int startIndex = Math.Max(currentIndex, 0);
-        bool excludeCurrentItem = normalizedSearch.Length == 1 && currentItem is not null;
-        IBradixMenuRovingItem? nextItem = FindNextTypeaheadItemInRange(normalizedSearch, currentItem, excludeCurrentItem, startIndex, enabledCount)
-                                      ?? FindNextTypeaheadItemInRange(normalizedSearch, currentItem, excludeCurrentItem, 0, startIndex);
-
-        return currentItem is not null && ReferenceEquals(nextItem, currentItem) ? null : nextItem;
-    }
-
-    private IBradixMenuRovingItem? FindNextTypeaheadItemInRange(ReadOnlySpan<char> normalizedSearch, IBradixMenuRovingItem? currentItem, bool excludeCurrentItem, int startIndex,
-        int endIndex)
-    {
-        var index = 0;
-
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (index >= endIndex)
-                break;
-
-            IBradixMenuRovingItem item = entry.Value;
-            if (item.IsDisabled)
-                continue;
-
-            if (index >= startIndex && index < endIndex)
-            {
-                if ((!excludeCurrentItem || !ReferenceEquals(item, currentItem)) &&
-                    item.TextValue.AsSpan().StartsWith(normalizedSearch, StringComparison.OrdinalIgnoreCase))
-                {
-                    return item;
-                }
-            }
-
-            index++;
-        }
-
-        return null;
-    }
+    private IBradixMenuRovingItem? FindNextTypeaheadItem(string search, IBradixMenuRovingItem? currentItem) =>
+        BradixTypeaheadMatcher.FindNextRegisteredItem(_items, search, currentItem,
+            currentItem is { IsDisabled: false } ? currentItem.TabStopId : null,
+            static item => item.IsDisabled ? null : item.TextValue);
 }

@@ -13,6 +13,27 @@ namespace Soenneker.Bradix.Suite.Tests;
 public sealed class BradixSlotRenderTests : BunitContext
 {
     [Test]
+    public async ValueTask Slot_preserves_parent_handlers_with_optional_and_derived_child_events(CancellationToken cancellationToken)
+    {
+        List<string> calls = [];
+        var slot = new Dictionary<string, object>
+        {
+            ["onclick"] = (Action)(() => calls.Add("click")),
+            ["onpointerdown"] = EventCallback.Factory.Create<MouseEventArgs>(this, e => calls.Add(e.GetType().Name))
+        };
+        var child = new Dictionary<string, object>
+        {
+            ["onclick"] = null!,
+            ["onpointerdown"] = (Action<PointerEventArgs>)(_ => calls.Add("child"))
+        };
+        var cut = Render<BradixSlot>(p => p.Add(c => c.ElementName, "button")
+            .Add(c => c.AdditionalAttributes, slot).Add(c => c.ChildAttributes, child));
+        await cut.Find("button").ClickAsync();
+        await cut.Find("button").TriggerEventAsync("onpointerdown", new PointerEventArgs());
+        await Assert.That(string.Join(",", calls)).IsEqualTo("click,child,PointerEventArgs");
+    }
+
+    [Test]
     public async ValueTask Slot_in_flight_composition_keeps_its_handler_pair_when_parameters_change(CancellationToken cancellationToken)
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

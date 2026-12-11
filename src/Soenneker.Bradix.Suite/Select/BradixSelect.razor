@@ -707,67 +707,10 @@
         return _items.TryGet(value, out var item) && !item.Disabled ? item : null;
     }
 
-    private IBradixSelectCollectionItem? FindNextTypeaheadItem(string search, IBradixSelectCollectionItem? currentItem)
-    {
-        int enabledCount = CountEnabledItems(currentItem, out int currentIndex);
-        if (enabledCount == 0 || string.IsNullOrEmpty(search))
-            return null;
-
-        ReadOnlySpan<char> normalizedSearch = BradixTypeaheadMatcher.GetNormalizedSearch(search);
-        int startIndex = Math.Max(currentIndex, 0);
-        bool excludeCurrentItem = normalizedSearch.Length == 1 && currentItem is not null;
-        IBradixSelectCollectionItem? nextItem = FindNextTypeaheadItemInRange(normalizedSearch, currentItem, excludeCurrentItem, startIndex, enabledCount)
-                                             ?? FindNextTypeaheadItemInRange(normalizedSearch, currentItem, excludeCurrentItem, 0, startIndex);
-
-        return currentItem is not null && ReferenceEquals(nextItem, currentItem) ? null : nextItem;
-    }
-
-    private int CountEnabledItems(IBradixSelectCollectionItem? current, out int currentIndex)
-    {
-        currentIndex = -1;
-        var count = 0;
-
-        foreach (KeyValuePair<string, IBradixSelectCollectionItem> entry in _items)
-        {
-            if (entry.Value.Disabled)
-                continue;
-
-            if (ReferenceEquals(entry.Value, current))
-                currentIndex = count;
-
-            count++;
-        }
-
-        return count;
-    }
-
-    private IBradixSelectCollectionItem? FindNextTypeaheadItemInRange(ReadOnlySpan<char> normalizedSearch, IBradixSelectCollectionItem? currentItem, bool excludeCurrentItem,
-        int startIndex, int endIndex)
-    {
-        var index = 0;
-
-        foreach (KeyValuePair<string, IBradixSelectCollectionItem> entry in _items)
-        {
-            if (index >= endIndex) break;
-
-            IBradixSelectCollectionItem item = entry.Value;
-            if (item.Disabled)
-                continue;
-
-            if (index >= startIndex && index < endIndex)
-            {
-                if ((!excludeCurrentItem || !ReferenceEquals(item, currentItem)) &&
-                    item.TextValue.AsSpan().StartsWith(normalizedSearch, StringComparison.OrdinalIgnoreCase))
-                {
-                    return item;
-                }
-            }
-
-            index++;
-        }
-
-        return null;
-    }
+    private IBradixSelectCollectionItem? FindNextTypeaheadItem(string search, IBradixSelectCollectionItem? currentItem) =>
+        BradixTypeaheadMatcher.FindNextRegisteredItem(_items, search, currentItem,
+            currentItem is { Disabled: false } ? currentItem.Value : null,
+            static item => item.Disabled ? null : item.TextValue);
 
     private async Task EnsureBubbleSelectRegistration()
     {

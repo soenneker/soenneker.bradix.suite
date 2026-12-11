@@ -13,7 +13,6 @@
 
     <PropertyGroup>
         <UseLocalLeptonProject Condition="'$(UseLocalLeptonProject)' == ''">false</UseLocalLeptonProject>
-        <LeptonSuiteVersion Condition="'$(LeptonSuiteVersion)' == ''">4.0.128</LeptonSuiteVersion>
         <LocalLeptonProject Condition="'$(LocalLeptonProject)' == ''">..\..\..\..\Lepton\soenneker.lepton.suite\src\Soenneker.Lepton.Suite\Soenneker.Lepton.Suite.csproj</LocalLeptonProject>
     </PropertyGroup>
 
@@ -59,7 +58,9 @@
         <PackageReference Include="Soenneker.Blazor.Extensions.EventCallback" Version="11.0.481" />
     </ItemGroup>
     <ItemGroup Condition="'$(UseLocalLeptonProject)' == 'true'">
-        <ProjectReference Include="$(LocalLeptonProject)" AdditionalProperties="BUILD_VERSION=$(LeptonSuiteVersion)" />
+        <ProjectReference Include="$(LocalLeptonProject)">
+            <AdditionalProperties Condition="'$(LeptonSuiteVersion)' != ''">BUILD_VERSION=$(LeptonSuiteVersion)</AdditionalProperties>
+        </ProjectReference>
         <ProjectReference Include="..\..\..\..\Lepton\soenneker.lepton.suite\src\Soenneker.Lepton.Gen.Parameters\Soenneker.Lepton.Gen.Parameters.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
     <ItemGroup>

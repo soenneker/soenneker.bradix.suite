@@ -23,7 +23,7 @@ internal class BradixAttributeDictionary
 
         if (buffer is null)
         {
-            attributes = new Dictionary<string, object>(capacity);
+            attributes = new Dictionary<string, object>(capacity, System.StringComparer.OrdinalIgnoreCase);
             buffer = attributes;
         }
         else

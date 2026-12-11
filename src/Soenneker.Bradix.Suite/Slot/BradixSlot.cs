@@ -89,7 +89,8 @@ public sealed partial class BradixSlot : BradixIdentifiableContentElement
         {
             if (IsEventHandler(key))
             {
-                merged[key] = ComposeEventHandlers(key, childValue: value, slotValue);
+                if (value is not null)
+                    merged[key] = ComposeEventHandlers(key, childValue: value, slotValue);
                 return;
             }
 
@@ -143,6 +144,9 @@ public sealed partial class BradixSlot : BradixIdentifiableContentElement
                 return eventCallback.InvokeAsync(argument);
             case EventCallback<object?> callback:
                 return callback.InvokeAsync(argument);
+            case EventCallback<MouseEventArgs> callback when argument is MouseEventArgs mouse:
+                // EventCallback<T> is invariant, even for derived pointer, wheel and drag events.
+                return callback.InvokeAsync(mouse);
             case EventCallback<EventArgs> callback:
                 return callback.InvokeAsync(argument as EventArgs ?? EventArgs.Empty);
             case Action action:

@@ -27,7 +27,7 @@
     private readonly List<double> _valuesBeforeSlideStart = [];
     private string? _multipleInputName;
     private bool _hasStepDecimalCount;
-    private long _stepBits;
+    private long _stepBits, _minBits;
     private int _stepDecimalCount;
     private IReadOnlyList<double> _uncontrolledValues = [];
     private IReadOnlyList<double> _initialValues = [];
@@ -341,16 +341,16 @@
         if (ValuesEqual(_valuesBeforeSlideStart, CurrentValues))
             return;
 
+        _pendingUserValues = null;
         double[] restoredValues = CopyValues(_valuesBeforeSlideStart);
-
         if (Values is null)
             _uncontrolledValues = restoredValues;
 
         if (ValuesChanged.HasDelegate)
-            await ValuesChanged.InvokeAsync(restoredValues);
+            await ValuesChanged.InvokeAsync(CopyValues(restoredValues));
 
         if (OnValuesChange.HasDelegate)
-            await OnValuesChange.InvokeAsync(restoredValues);
+            await OnValuesChange.InvokeAsync(CopyValues(restoredValues));
 
         await RequestRender();
         await FocusThumb(CurrentThumbIndex);
@@ -469,10 +469,12 @@
         get
         {
             long bits = BitConverter.DoubleToInt64Bits(Step);
-            if (!_hasStepDecimalCount || _stepBits != bits)
+            long minBits = BitConverter.DoubleToInt64Bits(Min);
+            if (!_hasStepDecimalCount || _stepBits != bits || _minBits != minBits)
             {
                 _stepBits = bits;
-                _stepDecimalCount = BradixSliderMath.GetDecimalCount(Step);
+                _minBits = minBits;
+                _stepDecimalCount = Math.Max(BradixSliderMath.GetDecimalCount(Step), BradixSliderMath.GetDecimalCount(Min));
                 _hasStepDecimalCount = true;
             }
             return _stepDecimalCount;
@@ -488,6 +490,12 @@
 
     private static double[]? BuildChangedValues(IReadOnlyList<double> current, double value, int atIndex, double minimumGap, out int nextIndex)
     {
+        if (current.Count == 1)
+        {
+            nextIndex = 0;
+            return current[0] == value ? null : [value];
+        }
+
         double[]? rented = null;
         Span<double> candidate = current.Count <= 64
             ? stackalloc double[current.Count]
@@ -501,7 +509,7 @@
             if (minimumGap > 0)
             {
                 for (var i = 1; i < candidate.Length; i++)
-                    if (candidate[i] - candidate[i - 1] < minimumGap) return null;
+                    if (BradixSliderMath.IsGapTooSmall(candidate[i - 1], candidate[i], minimumGap)) return null;
             }
             var changed = false;
             for (var i = 0; i < candidate.Length; i++)

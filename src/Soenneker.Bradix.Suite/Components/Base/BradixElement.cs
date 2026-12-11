@@ -44,7 +44,11 @@ public abstract partial class BradixElement : LeptonElement
 
     protected override Dictionary<string, object> BuildAttributes(ReadOnlySpan<KeyValuePair<string, object?>> values)
     {
-        Dictionary<string, object> attributes = BeginAttributes(values.Length);
+        int capacity = 0;
+        if (NeedsAttributeBuffer)
+            foreach (var pair in values)
+                if (pair.Value is not null) capacity++;
+        Dictionary<string, object> attributes = BeginAttributes(capacity);
 
         foreach (KeyValuePair<string, object?> pair in values)
             SetAttribute(attributes, pair.Key, pair.Value);
@@ -57,21 +61,21 @@ public abstract partial class BradixElement : LeptonElement
     protected new Dictionary<string, object> BuildAttributes(params ReadOnlySpan<(string Key, object? Value)> values)
 #pragma warning restore CS0109
     {
-        Dictionary<string, object> attributes = BeginAttributes(values.Length);
+        int capacity = 0;
+        if (NeedsAttributeBuffer)
+            foreach (var value in values)
+                if (value.Value is not null) capacity++;
+        Dictionary<string, object> attributes = BeginAttributes(capacity);
         foreach (var value in values)
             SetAttribute(attributes, value.Key, value.Value);
         return CompleteAttributes(attributes);
     }
 
     protected override Dictionary<string, object> BuildAttributes(params (string Key, object? Value)[] values)
-    {
-        Dictionary<string, object> attributes = BeginAttributes(values.Length);
+        => BuildAttributes(values.AsSpan());
 
-        for (var i = 0; i < values.Length; i++)
-            SetAttribute(attributes, values[i].Key, values[i].Value);
-
-        return CompleteAttributes(attributes);
-    }
+    // BeginAttributes alternates buffers. Size each one only on its first use.
+    private bool NeedsAttributeBuffer => (_useAttributesA ? _attributesB : _attributesA) is null;
 
     protected new Dictionary<string, object> BuildAttributes((string Key, object? Value) value1)
     {

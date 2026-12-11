@@ -13,6 +13,12 @@ public sealed partial class BradixAttributeProbe : BradixIdentifiableElement
         AdditionalAttributes = additionalAttributes;
     }
 
+    public Dictionary<string, object> Forward() => BuildAdditionalAttributes();
+
+    public Dictionary<string, object> BuildOptional(string? value) => BuildAttributes(
+        ("role", value), ("a", null), ("b", null), ("c", null), ("d", null),
+        ("e", null), ("f", null), ("g", null), ("h", null));
+
     public Dictionary<string, object> BuildEmpty() => BuildAttributes();
 
     public Dictionary<string, object> BuildPopulated() => BuildAttributes(

@@ -379,6 +379,15 @@ public sealed class BradixSelectRenderTests : BunitContext
     }
 
     [Test]
+    public async ValueTask Trigger_typeahead_wraps_past_the_last_registered_item(CancellationToken cancellationToken)
+    {
+        var cut = Render(CreateSelect(defaultValue: "lime"));
+        var trigger = cut.Find("button[role='combobox']");
+        await trigger.KeyDownAsync(new KeyboardEventArgs { Key = "o" });
+        await cut.WaitForAssertionAsync(async () => await Assert.That(trigger.TextContent).Contains("Orange"));
+    }
+
+    [Test]
     public async ValueTask Trigger_typeahead_selects_next_match_while_closed(CancellationToken cancellationToken)
     {
         IRenderedComponent<ContainerFragment> cut = Render(CreateSelect(defaultValue: "orange"));
