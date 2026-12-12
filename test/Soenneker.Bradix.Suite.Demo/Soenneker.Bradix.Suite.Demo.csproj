@@ -63,6 +63,6 @@
         </ItemGroup>
     </Target>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1041" />
+        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1042" />
     </ItemGroup>
 </Project>
