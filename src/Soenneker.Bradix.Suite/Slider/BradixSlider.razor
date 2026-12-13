@@ -188,7 +188,7 @@
 
     internal void RegisterThumb(BradixSliderThumb thumb)
     {
-        if (_disposed.Read() || _thumbs.Contains(thumb))
+        if (_disposed.Read())
             return;
 
         _thumbs.Add(thumb);

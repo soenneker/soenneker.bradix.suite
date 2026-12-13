@@ -13,7 +13,7 @@
 @code {
     private ValueAtomicBool _initialized;
     private string _uncontrolledValue = string.Empty;
-    private List<string> _uncontrolledValues = [];
+    private IReadOnlyCollection<string> _uncontrolledValues = [];
 
     [CascadingParameter]
     internal BradixToolbar Toolbar { get; set; } = null!;
@@ -65,7 +65,8 @@
             return;
 
         _uncontrolledValue = NormalizeSingleValue(DefaultValue);
-        _uncontrolledValues = BradixStringCollection.CopyValues(DefaultValues);
+        if (DefaultValues is not null)
+            _uncontrolledValues = BradixStringCollection.CopyValues(DefaultValues);
         _initialized.Value = true;
     }
 

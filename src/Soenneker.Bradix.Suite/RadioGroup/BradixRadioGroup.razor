@@ -142,9 +142,6 @@
 
     internal void RegisterItem(BradixRadioGroupItem item)
     {
-        if (_items.Contains(item))
-            return;
-
         _items.Add(item);
         RefreshTabStopIfChanged();
     }
@@ -203,24 +200,10 @@
         if (!BradixRovingFocusNavigator.IsNavigationKey(args.Key))
             return;
 
-        int focusableCount = CountFocusableItems(item, out int currentIndex);
+        var target = BradixRovingFocusNavigator.FindTarget(_items, item, args.Key, Orientation?.Value, ResolvedDirection, Loop,
+            static candidate => !candidate.IsDisabled);
+        if (target is null) return;
 
-        if (currentIndex < 0)
-            return;
-
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(
-                args.Key,
-                Orientation?.Value,
-                ResolvedDirection,
-                currentIndex,
-                focusableCount,
-                Loop,
-                out int targetIndex))
-        {
-            return;
-        }
-
-        BradixRadioGroupItem target = GetFocusableItemAt(targetIndex)!;
         CurrentTabStopId = target.TabStopId;
         await target.Focus();
         await RequestRender();
@@ -252,53 +235,5 @@
         }
         if (!hasCurrent)
             CurrentTabStopId = first?.TabStopId;
-    }
-
-    private int CountFocusableItems(BradixRadioGroupItem current, out int currentIndex)
-    {
-        currentIndex = -1;
-        var count = 0;
-        foreach (BradixRadioGroupItem item in _items)
-        {
-            if (item.IsDisabled)
-                continue;
-            if (ReferenceEquals(item, current))
-                currentIndex = count;
-            count++;
-        }
-        return count;
-    }
-
-    private BradixRadioGroupItem? GetFocusableItemAt(int targetIndex)
-    {
-        var index = 0;
-        foreach (BradixRadioGroupItem item in _items)
-        {
-            if (!item.IsDisabled && index++ == targetIndex)
-                return item;
-        }
-        return null;
-    }
-
-    private static BradixRadioGroupItem? FindCheckedItem(IEnumerable<BradixRadioGroupItem> items)
-    {
-        foreach (BradixRadioGroupItem item in items)
-        {
-            if (item.IsChecked)
-                return item;
-        }
-
-        return null;
-    }
-
-    private static bool ContainsTabStopId(IEnumerable<BradixRadioGroupItem> items, string tabStopId)
-    {
-        foreach (BradixRadioGroupItem item in items)
-        {
-            if (string.Equals(item.TabStopId, tabStopId, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 }

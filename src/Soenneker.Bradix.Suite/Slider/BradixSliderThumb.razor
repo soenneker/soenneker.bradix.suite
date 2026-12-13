@@ -213,8 +213,8 @@ else
 
         if (!_registered.Value && !string.IsNullOrEmpty(_element.Id))
         {
-            Slider.RegisterThumb(this);
             _registered.Value = true;
+            Slider.RegisterThumb(this);
             _dotNetReference = DotNetObjectReference.Create<object>(this);
             await DelegatedInteractionInterop.RegisterDelegatedInteraction(_element, _dotNetReference, new BradixDelegatedInteractionOptions
             {

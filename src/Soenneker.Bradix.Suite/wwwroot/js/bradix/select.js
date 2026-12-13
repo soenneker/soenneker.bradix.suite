@@ -160,7 +160,8 @@ export function registerSelectContentKeyboard(content, dotNetRef, registrationId
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation?.();
-      const option = getCurrentSelectOption(content, getEnabledSelectOptions(content));
+      const options = getEnabledSelectOptions(content);
+      const option = options[getCurrentSelectIndex(content, options)];
       invokeDotNetSafely(dotNetRef, "HandleContentTab", option?.getAttribute("data-value") ?? null, !!event.shiftKey);
       return;
     }
@@ -237,7 +238,6 @@ function focusSelectContentKeyboardTarget(content, key, registration) {
     return false;
   }
 
-  const current = getCurrentSelectOption(content, options);
   let target = null;
 
   switch (key) {
@@ -250,14 +250,14 @@ function focusSelectContentKeyboardTarget(content, key, registration) {
       target = options[options.length - 1];
       break;
     case "ArrowUp":
-      target = getAdjacentSelectOption(options, current, -1);
+    case "ArrowDown": {
+      const index = getCurrentSelectIndex(content, options);
+      target = options[key === "ArrowUp" ? Math.max(0, index - 1) : Math.min(options.length - 1, index + 1)];
       break;
-    case "ArrowDown":
-      target = getAdjacentSelectOption(options, current, 1);
-      break;
+    }
     default:
       if (key.length === 1) {
-        target = getTypeaheadSelectOption(options, current, key, registration);
+        target = getTypeaheadSelectOption(options, getCurrentSelectIndex(content, options), key, registration);
       }
       break;
   }
@@ -296,39 +296,33 @@ function getEnabledSelectOptions(content) {
   return content.querySelectorAll("[role='option']:not([data-disabled]):not([aria-disabled='true'])");
 }
 
-function getCurrentSelectOption(content, options) {
-  const active = document.activeElement instanceof HTMLElement && content.contains(document.activeElement)
-    ? document.activeElement.closest("[role='option']")
+function getCurrentSelectIndex(content, options) {
+  const focused = document.activeElement;
+  const active = focused instanceof HTMLElement && content.contains(focused)
+    ? focused.closest("[role='option']")
     : null;
 
-  let highlighted = null;
-  let checked = null;
-  for (const option of options) {
-    if (option === active) return active;
-    if (highlighted === null && option.hasAttribute("data-highlighted")) highlighted = option;
-    if (checked === null && option.getAttribute("data-state") === "checked") checked = option;
+  let highlighted = -1;
+  let checked = -1;
+  for (let i = 0; i < options.length; i++) {
+    const option = options[i];
+    if (option === active) return i;
+    if (highlighted < 0 && option.hasAttribute("data-highlighted")) {
+      if (!active) return i;
+      highlighted = i;
+    }
+    if (highlighted < 0 && checked < 0 && option.getAttribute("data-state") === "checked") checked = i;
   }
-  return highlighted || checked || options[0];
+  return highlighted >= 0 ? highlighted : Math.max(0, checked);
 }
 
-function indexOfSelectOption(options, current) {
-  for (let i = 0; i < options.length; i++) if (options[i] === current) return i;
-  return -1;
-}
-
-function getAdjacentSelectOption(options, current, delta) {
-  const currentIndex = Math.max(indexOfSelectOption(options, current), 0);
-  return options[Math.max(0, Math.min(currentIndex + delta, options.length - 1))];
-}
-
-function getTypeaheadSelectOption(options, current, key, registration) {
+function getTypeaheadSelectOption(options, currentIndex, key, registration) {
   clearTimeout(registration.searchResetTimeout);
   const normalizedKey = key.toLowerCase();
   registration.search += normalizedKey;
   registration.resetSearch ??= () => { registration.search = ""; };
   registration.searchResetTimeout = setTimeout(registration.resetSearch, TYPEAHEAD_RESET_MS);
 
-  const currentIndex = Math.max(indexOfSelectOption(options, current), -1);
   let repeatedCharacterSearch = registration.search.length > 1;
 
   if (repeatedCharacterSearch) {
@@ -345,7 +339,7 @@ function getTypeaheadSelectOption(options, current, key, registration) {
 
   if (!target && registration.search !== normalizedKey) {
     registration.search = normalizedKey;
-    target = findTypeaheadOption(options, registration.search, currentIndex + 1);
+    if (!repeatedCharacterSearch) target = findTypeaheadOption(options, registration.search, currentIndex + 1);
   }
 
   return target;

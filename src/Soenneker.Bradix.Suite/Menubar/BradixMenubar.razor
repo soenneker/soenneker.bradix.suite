@@ -168,16 +168,8 @@
             args.Key is not ("ArrowLeft" or "ArrowRight" or "Home" or "End" or "PageUp" or "PageDown"))
             return;
 
-        int count = CountFocusableTriggers(trigger, null, out int currentIndex);
-
-        if (currentIndex < 0)
-            return;
-
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(args.Key, "horizontal", ResolvedDirection, currentIndex, count, Loop, out int targetIndex))
-            return;
-
         bool wasOpen = HasOpenMenu;
-        IBradixMenubarTriggerEntry? target = GetFocusableTriggerAt(targetIndex);
+        var target = FindTarget(trigger, trigger.Value, args.Key);
         if (target is null)
             return;
         CurrentTabStopId = target.Value;
@@ -192,25 +184,7 @@
 
     internal async Task MoveToAdjacentMenu(string value, string key)
     {
-        int count = CountFocusableTriggers(null, value, out int currentIndex);
-
-        string previousMenuKey = ResolvedDirection == "rtl" ? "ArrowRight" : "ArrowLeft";
-        bool isPreviousKey = string.Equals(previousMenuKey, key, StringComparison.Ordinal);
-
-        if (currentIndex < 0)
-            return;
-
-        int step = isPreviousKey ? -1 : 1;
-        int nextIndex = currentIndex + step;
-        if (nextIndex < 0 || nextIndex >= count)
-        {
-            if (!Loop)
-                return;
-
-            nextIndex = isPreviousKey ? count - 1 : 0;
-        }
-
-        string? nextValue = GetFocusableTriggerAt(nextIndex)?.Value;
+        string? nextValue = FindTarget(null, value, key)?.Value;
 
         if (string.IsNullOrWhiteSpace(nextValue))
             return;
@@ -267,33 +241,17 @@
         await RequestRender();
     }
 
-    private int CountFocusableTriggers(IBradixMenubarTriggerEntry? current, string? value, out int currentIndex)
+    private IBradixMenubarTriggerEntry? FindTarget(IBradixMenubarTriggerEntry? current, string value, string key)
     {
-        var count = 0;
-        currentIndex = -1;
-        foreach ((_, IBradixMenubarTriggerEntry trigger) in _triggers)
+        // Menubar values can change after registration. Match the live value in display order.
+        int index = 0;
+        foreach (var entry in _triggers)
         {
-            if (trigger.Disabled)
-                continue;
-
-            if (currentIndex < 0 && (current is not null
-                    ? EqualityComparer<IBradixMenubarTriggerEntry>.Default.Equals(trigger, current)
-                    : string.Equals(trigger.Value, value, StringComparison.Ordinal)))
-                currentIndex = count;
-            count++;
-        }
-        return count;
-    }
-
-    private IBradixMenubarTriggerEntry? GetFocusableTriggerAt(int targetIndex)
-    {
-        var index = 0;
-        foreach ((_, IBradixMenubarTriggerEntry trigger) in _triggers)
-        {
-            if (trigger.Disabled)
-                continue;
-            if (index++ == targetIndex)
-                return trigger;
+            var trigger = entry.Value;
+            if (!trigger.Disabled && (current is null ? trigger.Value == value : ReferenceEquals(trigger, current)))
+                return BradixRovingFocusNavigator.FindTargetAt(_triggers, index, key, "horizontal", ResolvedDirection, Loop,
+                    static candidate => !candidate.Disabled);
+            index++;
         }
         return null;
     }

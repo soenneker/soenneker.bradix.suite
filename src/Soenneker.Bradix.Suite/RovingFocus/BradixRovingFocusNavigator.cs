@@ -1,77 +1,82 @@
+using System;
+using System.Collections.Generic;
+
 namespace Soenneker.Bradix;
 
 internal static class BradixRovingFocusNavigator
 {
-    public static bool TryGetTargetIndex(string key, string? orientation, string? dir, int currentIndex, int count, bool loop, out int targetIndex)
+    internal static T? FindTarget<T>(List<T> items, T current, string key, string? orientation, string? dir, bool loop,
+        Predicate<T> focusable) where T : class
     {
-        targetIndex = currentIndex;
+        if (!focusable(current)) return null;
+        for (int i = 0; i < items.Count; i++)
+            if (ReferenceEquals(items[i], current))
+                return FindTargetAt(items, i, key, orientation, dir, loop, focusable);
 
-        if (count <= 0)
-            return false;
+        return null;
+    }
 
-        string effectiveDir = dir == "rtl" ? "rtl" : "ltr";
-        string normalizedKey = GetDirectionAwareKey(key, effectiveDir);
+    internal static T? FindTargetAt<T>(List<T> items, int currentIndex, string key, string? orientation, string? dir,
+        bool loop, Predicate<T> focusable) where T : class =>
+        Traverse(items, items.Count, currentIndex, key, orientation, dir, loop, static (list, i) => list[i], focusable);
 
-        if (orientation == "vertical" && (normalizedKey == "ArrowLeft" || normalizedKey == "ArrowRight"))
-            return false;
+    internal static T? FindTargetAt<T>(BradixCollectionRegistry<T> items, int currentIndex, string key, string? orientation,
+        string? dir, bool loop, Predicate<T> focusable) where T : class =>
+        Traverse(items, items.Count, currentIndex, key, orientation, dir, loop, static (registry, i) => registry.At(i)!, focusable);
 
-        if (orientation == "horizontal" && (normalizedKey == "ArrowUp" || normalizedKey == "ArrowDown"))
-            return false;
+    private static T? Traverse<TCollection, T>(TCollection items, int count, int currentIndex, string key, string? orientation,
+        string? dir, bool loop, Func<TCollection, int, T> at, Predicate<T> focusable) where T : class
+    {
+        if ((uint)currentIndex >= (uint)count || !TryGetTraversal(key, orientation, dir, currentIndex, count, out int index, out int step))
+            return null;
 
-        switch (normalizedKey)
+        // Check only candidates in the direction of travel. A full wrap can return the current item.
+        for (int remaining = count; remaining > 0; remaining--, index += step)
         {
-            case "Home":
-            case "PageUp":
-                targetIndex = 0;
-                return true;
-            case "End":
-            case "PageDown":
-                targetIndex = count - 1;
-                return true;
-            case "ArrowLeft":
-            case "ArrowUp":
-                targetIndex = currentIndex - 1;
-                if (targetIndex < 0)
-                {
-                    if (!loop)
-                        return false;
+            if ((uint)index >= (uint)count)
+            {
+                if (!loop) return null;
+                index = step > 0 ? 0 : count - 1;
+            }
 
-                    targetIndex = count - 1;
-                }
+            T candidate = at(items, index);
+            if (focusable(candidate)) return candidate;
+        }
 
+        return null;
+    }
+
+    private static bool TryGetTraversal(string key, string? orientation, string? dir, int currentIndex, int count,
+        out int index, out int step)
+    {
+        switch (key)
+        {
+            case "Home" or "PageUp":
+                index = 0;
+                step = 1;
                 return true;
-            case "ArrowRight":
-            case "ArrowDown":
-                targetIndex = currentIndex + 1;
-                if (targetIndex >= count)
-                {
-                    if (!loop)
-                        return false;
-
-                    targetIndex = 0;
-                }
-
+            case "End" or "PageDown":
+                index = count - 1;
+                step = -1;
                 return true;
+            case "ArrowLeft" or "ArrowRight" when orientation != "vertical":
+                step = (key == "ArrowRight") != (dir == "rtl") ? 1 : -1;
+                break;
+            case "ArrowUp" or "ArrowDown" when orientation != "horizontal":
+                step = key == "ArrowDown" ? 1 : -1;
+                break;
             default:
+                index = currentIndex;
+                step = 0;
                 return false;
         }
+
+        index = currentIndex + step;
+        return true;
     }
 
     public static bool IsNavigationKey(string key)
     {
         return key is "ArrowLeft" or "ArrowRight" or "ArrowUp" or "ArrowDown" or "Home" or "End" or "PageUp" or "PageDown";
-    }
-
-    private static string GetDirectionAwareKey(string key, string dir)
-    {
-        if (dir != "rtl")
-            return key;
-
-        return key switch
-        {
-            "ArrowLeft" => "ArrowRight",
-            "ArrowRight" => "ArrowLeft",
-            _ => key
-        };
     }
 }

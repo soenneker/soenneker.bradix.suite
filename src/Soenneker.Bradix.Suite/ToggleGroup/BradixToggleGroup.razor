@@ -18,7 +18,7 @@
     private readonly List<BradixToggleGroupItem> _items = [];
     private ValueAtomicBool _initialized;
     private string _uncontrolledValue = string.Empty;
-    private List<string> _uncontrolledValues = [];
+    private IReadOnlyCollection<string> _uncontrolledValues = [];
 
     [CascadingParameter(Name = "BradixDirection")]
     private string? CascadedDirection { get; set; }
@@ -94,7 +94,8 @@
         }
 
         _uncontrolledValue = NormalizeSingleValue(DefaultValue);
-        _uncontrolledValues = BradixStringCollection.CopyValues(DefaultValues);
+        if (DefaultValues is not null)
+            _uncontrolledValues = BradixStringCollection.CopyValues(DefaultValues);
         _initialized.Value = true;
         EnsureCurrentTabStopId();
     }
@@ -115,9 +116,6 @@
 
     internal void RegisterItem(BradixToggleGroupItem item)
     {
-        if (_items.Contains(item))
-            return;
-
         _items.Add(item);
         RefreshTabStopIfChanged();
     }
@@ -167,24 +165,10 @@
         if (!RovingFocus || args.CtrlKey || args.AltKey || args.MetaKey || args.ShiftKey || !BradixRovingFocusNavigator.IsNavigationKey(args.Key))
             return;
 
-        int focusableCount = CountFocusableItems(item, out int currentIndex);
+        var target = BradixRovingFocusNavigator.FindTarget(_items, item, args.Key, NormalizedOrientation, ResolvedDirection, Loop,
+            static candidate => candidate.IsFocusable);
+        if (target is null) return;
 
-        if (currentIndex < 0)
-            return;
-
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(
-                args.Key,
-                NormalizedOrientation,
-                ResolvedDirection,
-                currentIndex,
-                focusableCount,
-                Loop,
-                out int targetIndex))
-        {
-            return;
-        }
-
-        BradixToggleGroupItem target = GetFocusableItemAt(targetIndex)!;
         CurrentTabStopId = target.TabStopId;
         await target.Focus();
         await RequestRender();
@@ -281,53 +265,4 @@
     {
         return value ?? string.Empty;
     }
-
-    private int CountFocusableItems(BradixToggleGroupItem current, out int currentIndex)
-    {
-        currentIndex = -1;
-        var count = 0;
-        foreach (BradixToggleGroupItem item in _items)
-        {
-            if (!item.IsFocusable)
-                continue;
-            if (ReferenceEquals(item, current))
-                currentIndex = count;
-            count++;
-        }
-        return count;
-    }
-
-    private BradixToggleGroupItem? GetFocusableItemAt(int targetIndex)
-    {
-        var index = 0;
-        foreach (BradixToggleGroupItem item in _items)
-        {
-            if (item.IsFocusable && index++ == targetIndex)
-                return item;
-        }
-        return null;
-    }
-
-    private static BradixToggleGroupItem? FindPressedItem(IEnumerable<BradixToggleGroupItem> items)
-    {
-        foreach (BradixToggleGroupItem item in items)
-        {
-            if (item.IsPressed)
-                return item;
-        }
-
-        return null;
-    }
-
-    private static BradixToggleGroupItem? FindTabStopItem(IEnumerable<BradixToggleGroupItem> items, string tabStopId)
-    {
-        foreach (BradixToggleGroupItem item in items)
-        {
-            if (string.Equals(item.TabStopId, tabStopId, StringComparison.Ordinal))
-                return item;
-        }
-
-        return null;
-    }
-
 }

@@ -165,8 +165,8 @@ else
             return;
         if (!_registered.Value && !string.IsNullOrEmpty(_element.Id))
         {
-            Group.RegisterItem(this);
             _registered.Value = true;
+            Group.RegisterItem(this);
             await RovingFocusInterop.RegisterRovingFocusNavigationKeys(_element);
             if (_disposed.Read())
             {

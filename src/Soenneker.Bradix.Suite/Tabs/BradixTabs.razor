@@ -96,9 +96,6 @@
 
     internal void RegisterTrigger(BradixTabsTrigger trigger)
     {
-        if (_triggers.Contains(trigger))
-            return;
-
         _triggers.Add(trigger);
 
         if (!trigger.IsDisabled && trigger.IsSelected)
@@ -137,25 +134,8 @@
         if (args.CtrlKey || args.AltKey || args.MetaKey || args.ShiftKey || !BradixRovingFocusNavigator.IsNavigationKey(args.Key))
             return;
 
-        var focusableCount = CountFocusableTriggers(out var currentIndex, trigger);
-
-        if (currentIndex < 0)
-            return;
-
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(
-                args.Key,
-                RovingOrientationValue,
-                ResolvedDirection,
-                currentIndex,
-                focusableCount,
-                loop,
-                out int targetIndex))
-        {
-            return;
-        }
-
-        BradixTabsTrigger? target = GetFocusableTriggerAt(targetIndex);
-
+        var target = BradixRovingFocusNavigator.FindTarget(_triggers, trigger, args.Key, RovingOrientationValue, ResolvedDirection,
+            loop, static candidate => !candidate.IsDisabled);
         if (target is null)
             return;
 
@@ -170,27 +150,8 @@
         if (args.CtrlKey || args.AltKey || args.MetaKey || args.ShiftKey || !BradixRovingFocusNavigator.IsNavigationKey(args.Key))
             return;
 
-        var focusableCount = CountFocusableTriggers(out var selectedIndex, out var tabStopIndex);
-
-        if (focusableCount == 0)
-            return;
-
-        var currentIndex = selectedIndex >= 0 ? selectedIndex : tabStopIndex >= 0 ? tabStopIndex : 0;
-
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(
-                args.Key,
-                RovingOrientationValue,
-                ResolvedDirection,
-                currentIndex,
-                focusableCount,
-                loop,
-                out int targetIndex))
-        {
-            return;
-        }
-
-        BradixTabsTrigger? target = GetFocusableTriggerAt(targetIndex);
-
+        var target = BradixRovingFocusNavigator.FindTargetAt(_triggers, PreferredTriggerIndex(), args.Key, RovingOrientationValue,
+            ResolvedDirection, loop, static candidate => !candidate.IsDisabled);
         if (target is null)
             return;
 
@@ -246,63 +207,19 @@
         CurrentTabStopId = (selected ?? first)?.TabStopId;
     }
 
-    private int CountFocusableTriggers(out int selectedIndex, out int tabStopIndex)
+    private int PreferredTriggerIndex()
     {
-        selectedIndex = -1;
-        tabStopIndex = -1;
-        var index = 0;
-
-        foreach (BradixTabsTrigger trigger in _triggers)
+        int first = -1, tabStop = -1;
+        for (int i = 0; i < _triggers.Count; i++)
         {
-            if (trigger.IsDisabled)
-                continue;
-
-            if (selectedIndex < 0 && trigger.IsSelected)
-                selectedIndex = index;
-
-            if (tabStopIndex < 0 && CurrentTabStopId is not null && string.Equals(trigger.TabStopId, CurrentTabStopId, StringComparison.Ordinal))
-                tabStopIndex = index;
-
-            index++;
+            var trigger = _triggers[i];
+            if (trigger.IsDisabled) continue;
+            if (trigger.IsSelected) return i;
+            if (first < 0) first = i;
+            if (tabStop < 0 && CurrentTabStopId is not null && trigger.TabStopId == CurrentTabStopId)
+                tabStop = i;
         }
 
-        return index;
-    }
-
-    private int CountFocusableTriggers(out int currentIndex, BradixTabsTrigger current)
-    {
-        currentIndex = -1;
-        var index = 0;
-
-        foreach (BradixTabsTrigger trigger in _triggers)
-        {
-            if (trigger.IsDisabled)
-                continue;
-
-            if (ReferenceEquals(trigger, current))
-                currentIndex = index;
-
-            index++;
-        }
-
-        return index;
-    }
-
-    private BradixTabsTrigger? GetFocusableTriggerAt(int targetIndex)
-    {
-        var index = 0;
-
-        foreach (BradixTabsTrigger trigger in _triggers)
-        {
-            if (trigger.IsDisabled)
-                continue;
-
-            if (index == targetIndex)
-                return trigger;
-
-            index++;
-        }
-
-        return null;
+        return tabStop >= 0 ? tabStop : first;
     }
 }

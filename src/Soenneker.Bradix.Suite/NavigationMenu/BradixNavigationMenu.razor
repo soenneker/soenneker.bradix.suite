@@ -602,24 +602,11 @@
         if (ctrlKey || altKey || metaKey || shiftKey || !BradixRovingFocusNavigator.IsNavigationKey(key))
             return;
 
-        int count = CountFocusableTriggers(trigger, out int currentIndex);
-
-        if (currentIndex < 0)
+        if (trigger.Disabled || !_triggers.TryGet(trigger.Value, out var registered) || !ReferenceEquals(trigger, registered))
             return;
 
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(
-                key,
-                Orientation.Value,
-                ResolvedDirection,
-                currentIndex,
-                count,
-                false,
-                out int targetIndex))
-        {
-            return;
-        }
-
-        IBradixNavigationMenuRegisteredTrigger? target = GetFocusableTriggerAt(targetIndex);
+        var target = BradixRovingFocusNavigator.FindTargetAt(_triggers, _triggers.IndexOf(trigger.Value), key,
+            Orientation.Value, ResolvedDirection, false, static candidate => !candidate.Disabled);
         if (target is null)
             return;
         CurrentTabStopValue = target.Value;
@@ -726,34 +713,6 @@
         CurrentTabStopValue = active?.Value ?? first?.Value ?? string.Empty;
     }
 
-    private int CountFocusableTriggers(IBradixNavigationMenuRegisteredTrigger current, out int currentIndex)
-    {
-        var count = 0;
-        currentIndex = -1;
-        foreach ((_, IBradixNavigationMenuRegisteredTrigger trigger) in _triggers)
-        {
-            if (trigger.Disabled)
-                continue;
-            if (currentIndex < 0 && EqualityComparer<IBradixNavigationMenuRegisteredTrigger>.Default.Equals(trigger, current))
-                currentIndex = count;
-            count++;
-        }
-        return count;
-    }
-
-    private IBradixNavigationMenuRegisteredTrigger? GetFocusableTriggerAt(int targetIndex)
-    {
-        var index = 0;
-        foreach ((_, IBradixNavigationMenuRegisteredTrigger trigger) in _triggers)
-        {
-            if (trigger.Disabled)
-                continue;
-            if (index++ == targetIndex)
-                return trigger;
-        }
-        return null;
-    }
-
     private IBradixNavigationMenuRegisteredTrigger? FindTrigger(string value)
     {
         return _triggers.TryGet(value, out var trigger) ? trigger : null;
@@ -762,28 +721,6 @@
     private IBradixNavigationMenuRegisteredTrigger? FindFocusableTrigger(string value)
     {
         return _triggers.TryGet(value, out var trigger) && !trigger.Disabled ? trigger : null;
-    }
-
-    private static IBradixNavigationMenuRegisteredTrigger? FindTrigger(IEnumerable<IBradixNavigationMenuRegisteredTrigger> triggers, string value)
-    {
-        foreach (IBradixNavigationMenuRegisteredTrigger trigger in triggers)
-        {
-            if (string.Equals(trigger.Value, value, StringComparison.Ordinal))
-                return trigger;
-        }
-
-        return null;
-    }
-
-    private static int FindTriggerIndex(IReadOnlyList<IBradixNavigationMenuRegisteredTrigger> triggers, string value)
-    {
-        for (var i = 0; i < triggers.Count; i++)
-        {
-            if (string.Equals(triggers[i].Value, value, StringComparison.Ordinal))
-                return i;
-        }
-
-        return -1;
     }
 
     private static IBradixNavigationMenuFocusGroupItem? ResolveAdjacentFocusGroupItem(List<IBradixNavigationMenuFocusGroupItem> items,

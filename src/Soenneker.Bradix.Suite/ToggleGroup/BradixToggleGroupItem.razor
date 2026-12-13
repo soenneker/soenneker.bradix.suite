@@ -105,8 +105,8 @@
 
         if (!_registered.Value)
         {
-            Group.RegisterItem(this);
             _registered.Value = true;
+            Group.RegisterItem(this);
         }
 
         if (Group.RovingFocus && !_rovingRegistered.Value && _toggle is not null)
