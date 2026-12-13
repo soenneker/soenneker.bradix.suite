@@ -6,11 +6,12 @@
 @using Soenneker.Blazor.Utils.Ids
 @implements IBradixToggleGroup
 
-<CascadingValue Value="this">
-    <div dir="@ResolvedDirection" @attributes="RootAttributes" @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div dir="@ResolvedDirection" @attributes="RootAttributes" @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private System.Func<FocusEventArgs, Task>? _cachedHandleFocusDelegate;

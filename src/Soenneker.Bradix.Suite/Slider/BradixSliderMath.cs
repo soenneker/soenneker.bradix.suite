@@ -6,23 +6,24 @@ namespace Soenneker.Bradix;
 
 internal static class BradixSliderMath
 {
-    public static List<double> NormalizeValues(IEnumerable<double>? values, double min, double max)
+    public static IReadOnlyList<double> NormalizeValues(IEnumerable<double>? values, double min, double max)
     {
-        List<double> normalized = [];
-
-        if (values is not null)
+        if (values is null) return new[] { min };
+        if (values is IReadOnlyList<double> list)
         {
-            foreach (double value in values)
-            {
-                normalized.Add(Clamp(value, min, max));
-            }
-
-            normalized.Sort();
+            if (list.Count == 0) return new[] { min };
+            var result = new double[list.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = Clamp(list[i], min, max);
+            if (result.Length > 1) Array.Sort(result);
+            return result;
         }
 
-        if (normalized.Count == 0)
-            normalized.Add(min);
+        List<double> normalized = [];
+        foreach (double value in values)
+            normalized.Add(Clamp(value, min, max));
 
+        if (normalized.Count == 0) normalized.Add(min);
+        else if (normalized.Count > 1) normalized.Sort();
         return normalized;
     }
 

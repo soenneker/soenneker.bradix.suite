@@ -12,9 +12,7 @@
 @inject IFormInterop FormInterop
 @inject IControlsInterop ControlsInterop
 <BradixPopper>
-    <CascadingValue Value="this">
-        @ChildContent
-    </CascadingValue>
+    <CascadingValue Value="this" ChildContent="ChildContent" />
 </BradixPopper>
 
 @if (RenderDefaultParts && ShouldRenderBubbleSelect) { @RenderBubbleInput() }
@@ -33,7 +31,8 @@
         _hasBubbleSelectElement.Value = false;
         _bubbleSelectValueInitialized.Value = false;
     }
-    internal RenderFragment RenderBubbleInput() => @<select @ref="_bubbleSelectElement"
+    private RenderFragment? _bubbleInput;
+    internal RenderFragment RenderBubbleInput() => _bubbleInput ??= @<select @ref="_bubbleSelectElement"
             @attributes="BubbleSelectAttributes">
         @if (string.IsNullOrWhiteSpace(CurrentValue))
         {

@@ -3,9 +3,7 @@
 @inherits BradixContent
 
 @implements IBradixToastPortal
-<CascadingValue Name="BradixToastPortalDisabled" Value="Disabled">
-    @ChildContent
-</CascadingValue>
+<CascadingValue Name="BradixToastPortalDisabled" Value="Disabled" ChildContent="ChildContent" />
 
 @code {
     [Parameter]

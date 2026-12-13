@@ -38,22 +38,15 @@ else
     <span @ref="_element"
           @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)"
           @onkeydown="(_cachedHandleKeyDownDelegate ??= HandleKeyDown)"
-          @attributes="MergePartAttributes(ThumbAttributes, attributes)">
+          @attributes="BradixAttributeDictionary.Merge(ThumbAttributes, attributes)">
     </span>
 </span>;
-    internal RenderFragment RenderBubbleInput(IReadOnlyDictionary<string, object>? attributes = null) => @<input @ref="_bubbleInputElement" @attributes="MergePartAttributes(BubbleInputAttributes, attributes)" />;
+    internal RenderFragment RenderBubbleInput(IReadOnlyDictionary<string, object>? attributes = null) => @<input @ref="_bubbleInputElement" @attributes="BradixAttributeDictionary.Merge(BubbleInputAttributes, attributes)" />;
     internal void ClearBubbleInput()
     {
         _bubbleInputElement = default;
         _hasSyncedBubbleInput.Value = false;
     }
-    private static Dictionary<string, object> MergePartAttributes(Dictionary<string, object> defaults, IReadOnlyDictionary<string, object>? attributes)
-    {
-        if (attributes is not null)
-            foreach (var pair in attributes) defaults[pair.Key] = pair.Value;
-        return defaults;
-    }
-
     private System.Func<FocusEventArgs, Task>? _cachedHandleFocusDelegate;
     private System.Func<KeyboardEventArgs, Task>? _cachedHandleKeyDownDelegate;
 

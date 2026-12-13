@@ -5,13 +5,14 @@
 @using Soenneker.Blazor.Utils.Ids
 @implements IBradixSelectGroup
 
-<CascadingValue Value="_context">
-    <div role="group"
-         aria-labelledby="@_context.LabelId"
-         @attributes="BuildAttributes()">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div role="group"
+     aria-labelledby="@_context.LabelId"
+     @attributes="BuildAttributes()">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="_context" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private readonly BradixSelectGroupContext _context = new();

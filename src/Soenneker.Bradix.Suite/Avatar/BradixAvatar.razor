@@ -3,11 +3,12 @@
 @inherits BradixContentElement
 
 @implements IBradixAvatar
-<CascadingValue Value="this">
-    <span @attributes="RootAttributes">
-        @ChildContent
-    </span>
-</CascadingValue>
+<span @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</span>
 
 @code {
     internal BradixAvatarImageLoadingStatus ImageLoadingStatus { get; private set; } = BradixAvatarImageLoadingStatus.Idle;

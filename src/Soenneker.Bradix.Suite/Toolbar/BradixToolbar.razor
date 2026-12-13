@@ -5,11 +5,12 @@
 @using Soenneker.Blazor.Utils.Ids
 @implements IBradixToolbar
 
-<CascadingValue Value="this">
-    <div @attributes="RootAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private readonly List<IBradixToolbarRovingItem> _items = [];

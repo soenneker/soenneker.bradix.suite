@@ -9,9 +9,7 @@
             OpenChanged="(_cachedHandleMenuOpenChangedDelegate ??= HandleMenuOpenChanged)"
             Dir="@Menubar?.ResolvedDirection"
             Modal="false">
-    <CascadingValue Value="this">
-        @ChildContent
-    </CascadingValue>
+    <CascadingValue Value="this" ChildContent="ChildContent" />
 </BradixMenu>
 
 @code {

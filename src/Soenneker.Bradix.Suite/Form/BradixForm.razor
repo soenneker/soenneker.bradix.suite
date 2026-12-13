@@ -9,14 +9,15 @@
 @implements IBradixForm
 
 @inject IFormInterop FormInterop
-<CascadingValue Value="this">
-    <form @ref="_formElement"
-          @onsubmit="(_cachedHandleSubmitDelegate ??= HandleSubmit)"
-          @onreset="(_cachedHandleResetDelegate ??= HandleReset)"
-          @attributes="FormAttributes">
-        @ChildContent
-    </form>
-</CascadingValue>
+<form @ref="_formElement"
+      @onsubmit="(_cachedHandleSubmitDelegate ??= HandleSubmit)"
+      @onreset="(_cachedHandleResetDelegate ??= HandleReset)"
+      @attributes="FormAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</form>
 
 @code {
     private System.Func<EventArgs, Task>? _cachedHandleSubmitDelegate;
@@ -26,7 +27,7 @@
 
     private Dictionary<string, BradixFormValiditySnapshot?>? _validityMap;
     private Dictionary<string, Dictionary<string, BradixFormCustomMatcherEntry>>? _customMatchersByField;
-    private Dictionary<string, Dictionary<string, bool>>? _customErrorsByField;
+    private Dictionary<string, HashSet<string>>? _customErrorsByField;
     private Dictionary<string, long>? _validationVersions;
     private Dictionary<string, HashSet<string>>? _messageIdsByField;
     private Dictionary<string, ElementReference>? _controlsByField;
@@ -111,9 +112,8 @@
 
     internal bool GetFieldCustomError(string fieldName, string matcherId)
     {
-        return _customErrorsByField is not null && _customErrorsByField.TryGetValue(fieldName, out Dictionary<string, bool>? fieldErrors) &&
-               fieldErrors.TryGetValue(matcherId, out bool matches) &&
-               matches;
+        return _customErrorsByField is not null && _customErrorsByField.TryGetValue(fieldName, out HashSet<string>? fieldErrors) &&
+               fieldErrors.Contains(matcherId);
     }
 
     internal void SetFieldValidity(string fieldName, BradixFormValiditySnapshot? validity)
@@ -155,7 +155,7 @@
         if (fieldEntries.Count == 0)
             _customMatchersByField?.Remove(fieldName);
 
-        if (_customErrorsByField is not null && _customErrorsByField.TryGetValue(fieldName, out Dictionary<string, bool>? fieldErrors))
+        if (_customErrorsByField is not null && _customErrorsByField.TryGetValue(fieldName, out HashSet<string>? fieldErrors))
         {
             fieldErrors.Remove(matcherId);
 
@@ -192,7 +192,7 @@
             return;
         }
 
-        Dictionary<string, bool>? syncResults = null;
+        HashSet<string>? syncResults = null;
         List<(BradixFormCustomMatcherEntry Entry, ValueTask<bool> Task)>? asyncMatchers = null;
         var consumedAsyncMatcherCount = 0;
 
@@ -204,8 +204,8 @@
 
                 if (task.IsCompletedSuccessfully)
                 {
-                    syncResults ??= new Dictionary<string, bool>(matcherEntries.Count, StringComparer.Ordinal);
-                    syncResults[entry.Id] = task.Result;
+                    if (task.Result)
+                        (syncResults ??= new(StringComparer.Ordinal)).Add(entry.Id);
                     continue;
                 }
 
@@ -213,7 +213,7 @@
                 asyncMatchers.Add((entry, task));
             }
 
-            bool hasSyncErrors = HasCustomErrors(syncResults);
+            bool hasSyncErrors = syncResults is not null;
 
             await FormInterop.SetFormControlCustomValidity(element, hasSyncErrors ? _defaultInvalidMessage : null);
 
@@ -230,20 +230,19 @@
             if (hasSyncErrors || asyncMatchers is not { Count: > 0 })
                 return;
 
-            Dictionary<string, bool> asyncResults = syncResults is not null
-                ? new Dictionary<string, bool>(syncResults, StringComparer.Ordinal)
-                : new Dictionary<string, bool>(asyncMatchers.Count, StringComparer.Ordinal);
-
+            // A synchronous error short-circuits above. Only failing async IDs need storage.
+            HashSet<string>? asyncResults = null;
             while (consumedAsyncMatcherCount < asyncMatchers.Count)
             {
                 (BradixFormCustomMatcherEntry entry, ValueTask<bool> task) = asyncMatchers[consumedAsyncMatcherCount++];
-                asyncResults[entry.Id] = await task;
+                if (await task)
+                    (asyncResults ??= new(StringComparer.Ordinal)).Add(entry.Id);
 
                 if (!IsLatestValidation(fieldName, version))
                     return;
             }
 
-            bool hasAsyncErrors = HasCustomErrors(asyncResults);
+            bool hasAsyncErrors = asyncResults is not null;
 
             await FormInterop.SetFormControlCustomValidity(element, hasAsyncErrors ? _defaultInvalidMessage : null);
 
@@ -349,20 +348,6 @@
                validity.ValueMissing;
     }
 
-    private static bool HasCustomErrors(Dictionary<string, bool>? results)
-    {
-        if (results is null)
-            return false;
-
-        foreach (bool value in results.Values)
-        {
-            if (value)
-                return true;
-        }
-
-        return false;
-    }
-
     private long NextValidationVersion(string fieldName)
     {
         long next = ++_nextValidationVersion;
@@ -375,7 +360,7 @@
         return !_disposed.Read() && _validationVersions is not null && _validationVersions.TryGetValue(fieldName, out long current) && current == version;
     }
 
-    private void SetFieldValidationState(string fieldName, Dictionary<string, bool>? errors, BradixFormValiditySnapshot validity)
+    private void SetFieldValidationState(string fieldName, HashSet<string>? errors, BradixFormValiditySnapshot validity)
     {
         if (errors is null || errors.Count == 0) _customErrorsByField?.Remove(fieldName);
         else (_customErrorsByField ??= new(StringComparer.Ordinal))[fieldName] = errors;

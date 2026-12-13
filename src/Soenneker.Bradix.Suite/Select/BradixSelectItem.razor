@@ -11,20 +11,21 @@
 
 @inject IDomInterop DomInterop
 @inject IControlsInterop ControlsInterop
-<CascadingValue Value="this">
-    <div @ref="_element"
-         @onclick="(_cachedHandleClickDelegate ??= HandleClick)"
-         @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)"
-         @onkeydown="@(Content is null ? EventCallback.Factory.Create(this, _standaloneKeyDown ??= HandleStandaloneKeyDown) : default(EventCallback<KeyboardEventArgs>))"
-         @onblur="(_cachedHandleBlurDelegate ??= HandleBlur)"
-         @onpointerdown="(_cachedHandlePointerDownDelegate ??= HandlePointerDown)"
-         @onpointerup="(_cachedHandlePointerUpDelegate ??= HandlePointerUp)"
-         @onpointermove="(_cachedHandlePointerMoveDelegate ??= HandlePointerMove)"
-         @onpointerleave="(_cachedHandlePointerLeaveDelegate ??= HandlePointerLeave)"
-         @attributes="ItemAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @ref="_element"
+     @onclick="(_cachedHandleClickDelegate ??= HandleClick)"
+     @onfocus="(_cachedHandleFocusDelegate ??= HandleFocus)"
+     @onkeydown="@(Content is null ? EventCallback.Factory.Create(this, _standaloneKeyDown ??= HandleStandaloneKeyDown) : default(EventCallback<KeyboardEventArgs>))"
+     @onblur="(_cachedHandleBlurDelegate ??= HandleBlur)"
+     @onpointerdown="(_cachedHandlePointerDownDelegate ??= HandlePointerDown)"
+     @onpointerup="(_cachedHandlePointerUpDelegate ??= HandlePointerUp)"
+     @onpointermove="(_cachedHandlePointerMoveDelegate ??= HandlePointerMove)"
+     @onpointerleave="(_cachedHandlePointerLeaveDelegate ??= HandlePointerLeave)"
+     @attributes="ItemAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private Func<KeyboardEventArgs, Task>? _standaloneKeyDown;

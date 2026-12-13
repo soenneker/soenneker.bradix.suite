@@ -11,7 +11,7 @@
 
 @inject IFocusScopeInterop FocusScopeInterop
 <div @ref="_element" @attributes="ScopeAttributes" >
-    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    <CascadingValue Value="this" IsFixed="true" ChildContent="ChildContent" />
 </div>
 
 @code {

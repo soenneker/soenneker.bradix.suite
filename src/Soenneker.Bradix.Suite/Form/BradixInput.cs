@@ -12,6 +12,8 @@ public sealed class BradixInput<TValue> : InputBase<TValue>, IBradixInput<TValue
 {
     [Parameter] public RenderFragment<BradixInputContext<TValue>>? ChildContent { get; set; }
 
+    private Action<TValue>? _setValue;
+
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         if (ChildContent is null) return;
@@ -30,7 +32,7 @@ public sealed class BradixInput<TValue> : InputBase<TValue>, IBradixInput<TValue
         if (messages.Length > 0) attributes["aria-invalid"] = "true";
 
         builder.AddContent(0, ChildContent(new BradixInputContext<TValue>(CurrentValue,
-            EventCallback.Factory.Create<TValue>(this, SetValue), attributes, messages)));
+            EventCallback.Factory.Create<TValue>(this, _setValue ??= SetValue), attributes, messages)));
     }
 
     private void SetValue(TValue value) => CurrentValue = value;

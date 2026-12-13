@@ -6,11 +6,12 @@
 @inherits BradixContentElement
 
 @implements IBradixAccordion
-<CascadingValue Value="this" IsFixed="true">
-    <div @attributes="RootAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" IsFixed="true" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     internal event Action? StateChanged;

@@ -12,9 +12,7 @@
             Dir="@ParentMenu?.ResolvedDirection"
             Modal="false">
     <CascadingValue Value="this">
-        <CascadingValue Name="BradixParentMenu" Value="ParentMenu">
-            @ChildContent
-        </CascadingValue>
+        <CascadingValue Name="BradixParentMenu" Value="ParentMenu" ChildContent="ChildContent" />
     </CascadingValue>
 </BradixMenu>
 

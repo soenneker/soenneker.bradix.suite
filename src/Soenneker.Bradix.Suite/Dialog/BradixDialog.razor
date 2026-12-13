@@ -7,9 +7,7 @@
 @implements IBradixDialog
 @inject IControlsInterop ControlsInterop
 
-<CascadingValue Value="this">
-    @ChildContent
-</CascadingValue>
+<CascadingValue Value="this" ChildContent="ChildContent" />
 
 @code {
     private string? _childIdCache0;

@@ -9,12 +9,13 @@
 @implements IBradixScrollArea
 
 @inject IScrollAreaInterop ScrollAreaInterop
-<CascadingValue Value="this">
-    <div @ref="_element"
-         @attributes="RootAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @ref="_element"
+     @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private string? _mergedStyleCache0;
@@ -346,16 +347,25 @@
         ViewportWidth = viewportWidth;
         ViewportHeight = viewportHeight;
 
+        // The browser applies thumb offsets on every animation frame. Re-render
+        // the subtree only for geometry changes or a scrollbar becoming visible.
+        bool render = widthChanged || heightChanged || viewportWidthChanged || viewportHeightChanged;
         if (Type == ScrollAreaType.Scroll)
         {
             if (xChanged)
+            {
+                render |= !IsScrollingX;
                 NotifyScrollActivity(true);
+            }
 
             if (yChanged)
+            {
+                render |= !IsScrollingY;
                 NotifyScrollActivity(false);
+            }
         }
 
-        return RequestRender();
+        return render ? RequestRender() : Task.CompletedTask;
     }
 
     public Task HandleScrollbarPointerChanged(string orientation, bool entering)

@@ -9,12 +9,13 @@
 @implements IBradixMenubar
 
 @inject IMenubarInterop MenubarInterop
-<CascadingValue Value="this">
-    <div @ref="_element"
-         @attributes="RootAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @ref="_element"
+     @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private readonly BradixCollectionRegistry<IBradixMenubarTriggerEntry> _triggers = new();

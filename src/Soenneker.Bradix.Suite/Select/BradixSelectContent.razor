@@ -43,9 +43,7 @@
                                             AdditionalAttributes="@ContentAttributes"
                                             OnElementReferenceCaptured="(_cachedHandleContentElementCapturedDelegate ??= HandleContentElementCaptured)"
                                             OnExitComplete="(_cachedHandleExitCompleteDelegate ??= HandleExitComplete)">
-                                <CascadingValue Value="this">
-                                    @ChildContent
-                                </CascadingValue>
+                                <CascadingValue Value="this" ChildContent="ChildContent" />
                             </BradixPresence>
                         </div>
                     }
@@ -74,9 +72,7 @@
                                             AdditionalAttributes="@ContentAttributes"
                                             OnElementReferenceCaptured="(_cachedHandleContentElementCapturedDelegate ??= HandleContentElementCaptured)"
                                             OnExitComplete="(_cachedHandleExitCompleteDelegate ??= HandleExitComplete)">
-                                <CascadingValue Value="this">
-                                    @ChildContent
-                                </CascadingValue>
+                                <CascadingValue Value="this" ChildContent="ChildContent" />
                             </BradixPresence>
                         </BradixPopperContent>
                     }

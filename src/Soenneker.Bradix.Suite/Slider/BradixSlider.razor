@@ -10,12 +10,13 @@
 
 @inject IControlsInterop ControlsInterop
 @inject IFormInterop FormInterop
-<CascadingValue Value="this">
-    <span @ref="_element"
-          @attributes="RootAttributes">
-        @ChildContent
-    </span>
-</CascadingValue>
+<span @ref="_element"
+      @attributes="RootAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</span>
 
 @code {
     private readonly List<BradixSliderThumb> _thumbs = [];
@@ -24,7 +25,8 @@
     private ValueAtomicBool _registered;
     private bool _formRegistered;
     private string? _registeredForm;
-    private readonly List<double> _valuesBeforeSlideStart = [];
+    private IReadOnlyList<double> _valuesBeforeSlideStart = [];
+    private double[]? _controlledSnapshot;
     private string? _multipleInputName;
     private bool _hasStepDecimalCount;
     private long _stepBits, _minBits;
@@ -112,9 +114,10 @@
             return;
 
         _uncontrolledValues = BradixSliderMath.NormalizeValues(DefaultValues, Min, Max);
-        _initialValues = CopyValues(CurrentValues);
+        // Internal values are replaced on change. Only caller-owned values need a defensive copy.
+        _initialValues = Values is null ? _uncontrolledValues : CopyValues(Values);
+        _valuesBeforeSlideStart = _initialValues;
         _initialized.Value = true;
-        CaptureValuesBeforeSlideStart();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -180,7 +183,7 @@
     public async Task HandleFormReset()
     {
         _pendingUserValues = null;
-        if (Values is null) _uncontrolledValues = CopyValues(_initialValues);
+        if (Values is null) _uncontrolledValues = _initialValues;
         if (ValuesChanged.HasDelegate) await ValuesChanged.InvokeAsync(CopyValues(_initialValues));
         if (OnValuesChange.HasDelegate) await OnValuesChange.InvokeAsync(CopyValues(_initialValues));
         await RequestRender();
@@ -328,7 +331,7 @@
         if (_disposed.Read() || Disabled || CurrentThumbIndex < 0 || CurrentThumbIndex >= CurrentValues.Count)
             return;
 
-        if (!ValuesEqual(_valuesBeforeSlideStart, CurrentValues) && OnValueCommit.HasDelegate)
+        if (OnValueCommit.HasDelegate && !ValuesEqual(_valuesBeforeSlideStart, CurrentValues))
             await OnValueCommit.InvokeAsync(CopyValues(CurrentValues));
     }
 
@@ -342,7 +345,8 @@
             return;
 
         _pendingUserValues = null;
-        double[] restoredValues = CopyValues(_valuesBeforeSlideStart);
+        var restoredValues = ReferenceEquals(_valuesBeforeSlideStart, _controlledSnapshot)
+            ? CopyValues(_valuesBeforeSlideStart) : _valuesBeforeSlideStart;
         if (Values is null)
             _uncontrolledValues = restoredValues;
 
@@ -483,9 +487,16 @@
 
     private void CaptureValuesBeforeSlideStart()
     {
-        _valuesBeforeSlideStart.Clear();
-        IReadOnlyList<double> values = CurrentValues;
-        for (var i = 0; i < values.Count; i++) _valuesBeforeSlideStart.Add(values[i]);
+        if (Values is null)
+        {
+            _valuesBeforeSlideStart = _uncontrolledValues;
+            return;
+        }
+
+        if (_controlledSnapshot is null || _controlledSnapshot.Length != Values.Count)
+            _controlledSnapshot = new double[Values.Count];
+        CopyTo(Values, _controlledSnapshot);
+        _valuesBeforeSlideStart = _controlledSnapshot;
     }
 
     private static double[]? BuildChangedValues(IReadOnlyList<double> current, double value, int atIndex, double minimumGap, out int nextIndex)
@@ -496,15 +507,33 @@
             return current[0] == value ? null : [value];
         }
 
+        if (current.Count == 2)
+        {
+            double first = current[0], second = current[1];
+            double low = atIndex == 0 ? value : first;
+            double high = atIndex == 1 ? value : second;
+            if (low.CompareTo(high) > 0) (low, high) = (high, low);
+            nextIndex = low.Equals(value) ? 0 : 1;
+            if (low == first && high == second) return null;
+            if (minimumGap > 0 && BradixSliderMath.IsGapTooSmall(low, high, minimumGap)) return null;
+            return [low, high];
+        }
+
         double[]? rented = null;
         Span<double> candidate = current.Count <= 64
             ? stackalloc double[current.Count]
             : (rented = System.Buffers.ArrayPool<double>.Shared.Rent(current.Count)).AsSpan(0, current.Count);
         try
         {
-            for (var i = 0; i < candidate.Length; i++) candidate[i] = current[i];
+            CopyTo(current, candidate);
             candidate[atIndex] = value;
-            candidate.Sort();
+            // Controlled callers may supply unordered values. Most drags keep the original order.
+            for (int i = 1; i < candidate.Length; i++)
+            {
+                if (candidate[i - 1].CompareTo(candidate[i]) <= 0) continue;
+                candidate.Sort();
+                break;
+            }
             nextIndex = -1;
             if (minimumGap > 0)
             {
@@ -528,8 +557,16 @@
     private static double[] CopyValues(IReadOnlyList<double> values)
     {
         var copy = new double[values.Count];
-        for (var i = 0; i < copy.Length; i++) copy[i] = values[i];
+        CopyTo(values, copy);
         return copy;
+    }
+
+    private static void CopyTo(IReadOnlyList<double> values, Span<double> destination)
+    {
+        if (values is double[] array) array.AsSpan().CopyTo(destination);
+        else if (values is List<double> list) System.Runtime.InteropServices.CollectionsMarshal.AsSpan(list).CopyTo(destination);
+        else
+            for (int i = 0; i < destination.Length; i++) destination[i] = values[i];
     }
 
     private static bool ValuesEqual(IReadOnlyList<double> left, IReadOnlyList<double> right)

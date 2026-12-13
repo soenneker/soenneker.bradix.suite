@@ -5,11 +5,12 @@
 @using Soenneker.Blazor.Utils.Ids
 @implements IBradixFormField
 
-<CascadingValue Value="this">
-    <div @attributes="FieldAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @attributes="FieldAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     [CascadingParameter]

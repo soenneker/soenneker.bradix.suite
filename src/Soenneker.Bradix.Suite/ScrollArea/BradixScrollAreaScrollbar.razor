@@ -11,14 +11,15 @@
 
 @if (ScrollArea.ShouldRenderScrollbar(Orientation.Value, ForceMount))
 {
-    <CascadingValue Value="this">
-        <div @ref="_scrollbar"
-             @onpointerenter="(_cachedHandlePointerEnterDelegate ??= HandlePointerEnter)"
-             @onpointerleave="(_cachedHandlePointerLeaveDelegate ??= HandlePointerLeave)"
-             @attributes="ScrollbarAttributes">
-            @ChildContent
-        </div>
-    </CascadingValue>
+    <div @ref="_scrollbar"
+         @onpointerenter="(_cachedHandlePointerEnterDelegate ??= HandlePointerEnter)"
+         @onpointerleave="(_cachedHandlePointerLeaveDelegate ??= HandlePointerLeave)"
+         @attributes="ScrollbarAttributes">
+        @if (ChildContent is not null)
+        {
+            <CascadingValue Value="this" ChildContent="ChildContent" />
+        }
+    </div>
 }
 
 @code {

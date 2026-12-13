@@ -188,8 +188,14 @@ export function registerScrollAreaScrollbar(scrollbar, thumb, viewport, orientat
     const raw = horizontal ? viewport.scrollLeft : viewport.scrollTop;
     const position = horizontal && dir === "rtl" ? Math.min(0, Math.max(-range, raw)) + range : Math.min(range, Math.max(0, raw));
     const offset = range > 0 ? position / range * (trackSize - thumbSize) : 0;
-    scrollbar.style.setProperty("--bradix-scroll-thumb-size", `${thumbSize}px`);
-    scrollbar.style.setProperty("--bradix-scroll-thumb-offset", `${offset}px`);
+    if (registration.thumbSize !== thumbSize || scrollbar.style.getPropertyValue?.("--bradix-scroll-thumb-size") === "") {
+      registration.thumbSize = thumbSize;
+      scrollbar.style.setProperty("--bradix-scroll-thumb-size", `${thumbSize}px`);
+    }
+    if (registration.thumbOffset !== offset || scrollbar.style.getPropertyValue?.("--bradix-scroll-thumb-offset") === "") {
+      registration.thumbOffset = offset;
+      scrollbar.style.setProperty("--bradix-scroll-thumb-offset", `${offset}px`);
+    }
     const previous = registration.metrics;
     if (previous && previous.width === width && previous.height === height &&
         previous.paddingStart === paddingStart && previous.paddingEnd === paddingEnd) {

@@ -26,6 +26,20 @@ public sealed class BradixScrollAreaRenderTests : BunitContext
     }
 
     [Test]
+    public async ValueTask Position_only_changes_keep_the_scroll_area_subtree_mounted_without_rendering()
+    {
+        var cut = Render(CreateScrollArea(type: ScrollAreaType.Always));
+        var root = cut.FindComponent<BradixScrollArea>();
+        await root.Instance.HandleViewportMetricsChanged(0, 0, 500, 500, 100, 100);
+        int initial = root.RenderCount;
+        for (int i = 1; i <= 100; i++)
+            await root.Instance.HandleViewportMetricsChanged(i, i, 500, 500, 100, 100);
+        await Assert.That(root.RenderCount).IsEqualTo(initial);
+        await root.Instance.HandleViewportMetricsChanged(100, 100, 600, 500, 100, 100);
+        await Assert.That(root.RenderCount).IsGreaterThan(initial);
+    }
+
+    [Test]
     public async ValueTask Changing_scrollbar_orientation_releases_previous_axis(CancellationToken cancellationToken)
     {
         var cut = Render<BradixScrollArea>(p => p.Add(c => c.Type, ScrollAreaType.Always).AddChildContent(builder =>

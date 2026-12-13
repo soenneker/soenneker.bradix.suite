@@ -16,7 +16,7 @@
      @attributes="ViewportAttributes">
     @if (DisableImplicitContentElement)
     {
-        <CascadingValue Value="this">@ChildContent</CascadingValue>
+        <CascadingValue Value="this" ChildContent="ChildContent" />
     }
     else
     {

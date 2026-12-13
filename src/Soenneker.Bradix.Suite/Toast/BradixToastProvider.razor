@@ -5,9 +5,7 @@
 @using Soenneker.Blazor.Utils.Ids
 @implements IBradixToastProvider
 
-<CascadingValue Value="this">
-    @ChildContent
-</CascadingValue>
+<CascadingValue Value="this" ChildContent="ChildContent" />
 
 @code {
     private readonly HashSet<BradixToast> _toasts = [];

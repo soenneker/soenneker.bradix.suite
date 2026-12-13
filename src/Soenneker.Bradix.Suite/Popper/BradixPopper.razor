@@ -3,9 +3,7 @@
 @inherits BradixContent
 
 @implements IBradixPopper
-<CascadingValue Value="this" >
-    @ChildContent
-</CascadingValue>
+<CascadingValue Value="this" ChildContent="ChildContent" />
 
 @code {
     internal ElementReference AnchorElement { get; private set; }

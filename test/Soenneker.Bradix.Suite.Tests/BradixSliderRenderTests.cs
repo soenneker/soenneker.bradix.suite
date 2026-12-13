@@ -186,6 +186,28 @@ public sealed class BradixSliderRenderTests : BunitContext
     }
 
     [Test]
+    public async ValueTask Controlled_slider_keeps_cancel_and_reset_snapshots_isolated(CancellationToken cancellationToken)
+    {
+        double[] values = [20, 70];
+        var updates = new List<IReadOnlyList<double>>();
+        var slider = Render<BradixSlider>(p => p.Add(c => c.Values, values)
+            .Add(c => c.ValuesChanged, (IReadOnlyList<double> changed) => updates.Add(changed)));
+
+        await slider.Instance.HandlePointerStart(0.2, 0.5, 0);
+        values[0] = 35;
+        await slider.Instance.HandlePointerCancel();
+        await slider.Instance.HandlePointerStart(0.35, 0.5, 0);
+        values[0] = 45;
+        await slider.Instance.HandlePointerCancel();
+        await slider.Instance.HandleFormReset();
+
+        await Assert.That(updates.Count).IsEqualTo(3);
+        await Assert.That(updates[0][0]).IsEqualTo(20d);
+        await Assert.That(updates[1][0]).IsEqualTo(35d);
+        await Assert.That(updates[2][0]).IsEqualTo(20d);
+    }
+
+    [Test]
     public async ValueTask Slider_with_name_outside_form_does_not_render_bubble_inputs(CancellationToken cancellationToken)
     {
         IRenderedComponent<ContainerFragment> cut = Render(CreateSlider(defaultValues: [10, 30], name: "price"));

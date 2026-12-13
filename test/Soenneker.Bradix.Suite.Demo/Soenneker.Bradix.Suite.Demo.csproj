@@ -55,11 +55,14 @@
     <Target Name="CopyDemoRazorSources" BeforeTargets="ResolveProjectStaticWebAssets">
         <ItemGroup>
             <DemoRazorSource Include="Pages\**\*.razor" />
+            <DemoRazorOutput Include="@(DemoRazorSource->'wwwroot\_sources\%(RecursiveDir)%(Filename)%(Extension).txt')" />
+            <StaleDemoRazorOutput Include="wwwroot\_sources\**\*.razor.txt" Exclude="@(DemoRazorOutput)" />
         </ItemGroup>
-        <RemoveDir Directories="wwwroot\_sources" />
-        <Copy SourceFiles="@(DemoRazorSource)" DestinationFiles="@(DemoRazorSource->'wwwroot\_sources\%(RecursiveDir)%(Filename)%(Extension).txt')" SkipUnchangedFiles="true" />
+        <Delete Files="@(StaleDemoRazorOutput)" />
+        <Copy SourceFiles="@(DemoRazorSource)" DestinationFiles="@(DemoRazorOutput)" SkipUnchangedFiles="true" />
         <ItemGroup>
-            <Content Include="wwwroot\_sources\**\*.razor.txt" />
+            <Content Remove="wwwroot\_sources\**\*.razor.txt" />
+            <Content Include="@(DemoRazorOutput)" />
         </ItemGroup>
     </Target>
     <ItemGroup>

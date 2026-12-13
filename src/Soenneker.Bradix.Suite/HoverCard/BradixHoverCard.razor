@@ -9,9 +9,7 @@
 @implements IBradixHoverCard
 
 <BradixPopper @ref="_popper">
-    <CascadingValue Value="this">
-        @ChildContent
-    </CascadingValue>
+    <CascadingValue Value="this" ChildContent="ChildContent" />
 </BradixPopper>
 
 @code {

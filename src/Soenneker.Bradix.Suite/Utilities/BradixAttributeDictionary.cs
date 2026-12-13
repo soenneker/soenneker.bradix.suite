@@ -33,6 +33,11 @@ internal class BradixAttributeDictionary
             attributes.EnsureCapacity(capacity);
         }
 
+        return Merge(attributes, additionalAttributes);
+    }
+
+    internal static Dictionary<string, object> Merge(Dictionary<string, object> attributes, IReadOnlyDictionary<string, object>? additionalAttributes)
+    {
         if (additionalAttributes is null)
             return attributes;
 

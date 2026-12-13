@@ -3,11 +3,12 @@
 @inherits BradixContentElement
 
 @implements IBradixProgress
-<CascadingValue Value="this">
-    <div @attributes="ProgressAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @attributes="ProgressAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @code {
     private BradixDoubleAttribute _maxAttribute;

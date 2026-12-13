@@ -2,9 +2,7 @@
 
 @inherits BradixContent
 @implements IBradixDirectionProvider
-<CascadingValue Name="BradixDirection" Value="ResolvedDirection">
-    @ChildContent
-</CascadingValue>
+<CascadingValue Name="BradixDirection" Value="ResolvedDirection" ChildContent="ChildContent" />
 
 @code {
     [Parameter]

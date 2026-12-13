@@ -3,11 +3,12 @@
 @inherits BradixContentElement
 
 @implements IBradixTabsList
-<CascadingValue Value="this">
-    <div @attributes="ListAttributes">
-        @ChildContent
-    </div>
-</CascadingValue>
+<div @attributes="ListAttributes">
+    @if (ChildContent is not null)
+    {
+        <CascadingValue Value="this" ChildContent="ChildContent" />
+    }
+</div>
 
 @implements IHandleEvent
 

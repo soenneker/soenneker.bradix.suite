@@ -10,9 +10,7 @@
 
 @inject ITooltipInterop TooltipInterop
 <BradixPopper>
-    <CascadingValue Value="this">
-        @ChildContent
-    </CascadingValue>
+    <CascadingValue Value="this" ChildContent="ChildContent" />
 </BradixPopper>
 
 @code {

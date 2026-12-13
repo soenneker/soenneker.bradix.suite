@@ -185,3 +185,24 @@ test('thumb motion stays local during blocked metrics and handles RTL and dispos
   scrollArea.unregisterScrollAreaScrollbar(bar);
   assert.equal(viewport.listeners.get('scroll').size, 0);
 });
+
+test('scroll frames only rewrite changed thumb properties and restore cleared styles', () => {
+  const env = environment();
+  const bar = new Element(), viewport = new Element();
+  const writes = [];
+  bar.style.setProperty = (name, value) => { writes.push(name); bar.style[name] = value; };
+  bar.style.getPropertyValue = name => bar.style[name] ?? '';
+  scrollArea.registerScrollAreaScrollbar(bar, null, viewport, 'vertical', 'ltr', env.receiver);
+  env.flush();
+  assert.equal(writes.length, 2);
+  writes.length = 0;
+  viewport.fire('scroll'); env.flush();
+  assert.deepEqual(writes, []);
+  viewport.scrollTop = 80;
+  viewport.fire('scroll'); env.flush();
+  assert.deepEqual(writes, ['--bradix-scroll-thumb-offset']);
+  delete bar.style['--bradix-scroll-thumb-size'];
+  env.observers[0].callback(); env.flush();
+  assert.equal(writes[1], '--bradix-scroll-thumb-size');
+  scrollArea.unregisterScrollAreaScrollbar(bar);
+});

@@ -81,9 +81,7 @@
                             OnExitComplete="(_cachedHandleExitCompleteDelegate ??= HandleExitComplete)"
                             OnPointerEnter="(_cachedHandlePointerEnterDelegate ??= HandlePointerEnter)"
                             OnPointerLeave="(_cachedHandlePointerLeaveDelegate ??= HandlePointerLeave)">
-                <CascadingValue Name="BradixNavigationMenuInContent" Value="true" IsFixed="true">
-                    @ChildContent
-                </CascadingValue>
+                <CascadingValue Name="BradixNavigationMenuInContent" Value="true" IsFixed="true" ChildContent="ChildContent" />
             </BradixPresence>
             <span @ref="_exitProxyElement"
                   tabindex="0"
