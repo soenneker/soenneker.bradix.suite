@@ -37,6 +37,8 @@ internal static class BradixStringCollection
 
     internal static bool ContainsOrdinal(IEnumerable<string> values, string value)
     {
+        if (values is HashSet<string> set && (set.Comparer == StringComparer.Ordinal || set.Comparer == EqualityComparer<string>.Default))
+            return set.Contains(value);
         if (values is IReadOnlyList<string> list)
         {
             for (var i = 0; i < list.Count; i++)
@@ -52,16 +54,36 @@ internal static class BradixStringCollection
         return false;
     }
 
-    internal static bool RemoveAllOrdinal(List<string> values, string value)
+    internal static List<string>? WithAdded(IReadOnlyCollection<string> values, string value)
     {
-        var write = 0;
-        for (var i = 0; i < values.Count; i++)
+        if (ContainsOrdinal(values, value)) return null;
+        var result = CopyValues(values, 1);
+        result.Add(value);
+        return result;
+    }
+
+    internal static List<string>? Without(IReadOnlyCollection<string> values, string value)
+    {
+        if (values.Count == 0) return null;
+        if (values is IReadOnlyList<string> list)
         {
-            string candidate = values[i];
-            if (!string.Equals(candidate, value, StringComparison.Ordinal)) values[write++] = candidate;
+            int first = 0;
+            while (first < list.Count && list[first] != value) first++;
+            if (first == list.Count) return null;
+
+            var result = new List<string>(list.Count - 1);
+            for (int i = 0; i < first; i++) result.Add(list[i]);
+            for (int i = first + 1; i < list.Count; i++)
+            {
+                string candidate = list[i];
+                if (candidate != value) result.Add(candidate);
+            }
+            return result;
         }
-        if (write == values.Count) return false;
-        values.RemoveRange(write, values.Count - write);
-        return true;
+
+        var filtered = new List<string>(values.Count);
+        foreach (string candidate in values)
+            if (candidate != value) filtered.Add(candidate);
+        return filtered.Count == values.Count ? null : filtered;
     }
 }

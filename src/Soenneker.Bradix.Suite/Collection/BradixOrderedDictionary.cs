@@ -105,7 +105,16 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
     /// <returns>The resulting bradix Ordered Dictionary.</returns>
     public BradixOrderedDictionary<TKey, TValue> Set(TKey key, TValue value)
     {
+        SetItem(key, value);
+        return this;
+    }
+
+    internal bool SetItem(TKey key, TValue value)
+    {
         ref TValue? slot = ref CollectionsMarshal.GetValueRefOrAddDefault(_map, key, out bool exists);
+        if (exists && !typeof(TValue).IsValueType && ReferenceEquals(slot, value))
+            return false;
+
         slot = value;
         if (!exists)
         {
@@ -113,7 +122,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
             _keys.Add(key);
         }
 
-        return this;
+        return true;
     }
 
     /// <summary>
@@ -138,7 +147,7 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
         slot = value;
         if (exists)
         {
-            int previous = _keys.IndexOf(key);
+            int previous = _positions is null ? _keys.IndexOf(key) : _positions[key];
             if (previous < position) position--;
             if (previous == position) return this;
             _keys.RemoveAt(previous);
@@ -159,8 +168,11 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
 
         if (removed)
         {
+            if (_positions is null)
+                _keys.Remove(key);
+            else
+                _keys.RemoveAt(_positions[key]);
             InvalidatePositions();
-            _keys.Remove(key);
         }
 
         return removed;
@@ -424,15 +436,16 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
     /// <returns>The resulting bradix Ordered Dictionary.</returns>
     public BradixOrderedDictionary<TKey, TValue> ToSorted(Comparison<KeyValuePair<TKey, TValue>> comparison)
     {
-        var entries = new List<KeyValuePair<TKey, TValue>>(_keys.Count);
+        var entries = new KeyValuePair<TKey, TValue>[_keys.Count];
+        int index = 0;
+        foreach (var entry in this)
+            entries[index++] = entry;
 
-        foreach (KeyValuePair<TKey, TValue> entry in this)
-        {
-            entries.Add(entry);
-        }
-
-        entries.Sort(comparison);
-        return new BradixOrderedDictionary<TKey, TValue>(entries);
+        Array.Sort(entries, comparison);
+        var sorted = new BradixOrderedDictionary<TKey, TValue>(entries.Length);
+        foreach (var entry in entries)
+            sorted.Set(entry.Key, entry.Value);
+        return sorted;
     }
 
     /// <summary>

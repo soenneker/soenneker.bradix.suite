@@ -499,9 +499,7 @@
     internal async Task HandleContentTypeahead(string key)
     {
         string search = (_typeahead ??= new()).Append(key);
-        IBradixSelectCollectionItem? currentItem = FindEnabledItem(CurrentFocusedItemValue);
-        if (search.Length == 1)
-            currentItem = null;
+        IBradixSelectCollectionItem? currentItem = search.Length == 1 ? null : FindEnabledItem(CurrentFocusedItemValue);
 
         IBradixSelectCollectionItem? nextItem = FindNextTypeaheadItem(search, currentItem);
 

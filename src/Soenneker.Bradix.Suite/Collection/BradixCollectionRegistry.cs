@@ -24,15 +24,9 @@ public sealed class BradixCollectionRegistry<TItem>
     public void Register(string key, TItem item)
     {
         ArgumentNullException.ThrowIfNull(key);
-        _items ??= new();
-        // Snapshots retain the item reference, so registering that same object again
-        // does not require recreating every entry. Value equality is insufficient:
-        // an equal replacement object still needs to appear in the next snapshot.
-        if (!typeof(TItem).IsValueType && _items.TryGetValue(key, out TItem? existing) && ReferenceEquals(existing, item))
-            return;
-
-        _items.Set(key, item);
-        _snapshot = null;
+        // Snapshots retain references. Equal but distinct replacements must invalidate them.
+        if ((_items ??= new()).SetItem(key, item))
+            _snapshot = null;
     }
 
     /// <summary>

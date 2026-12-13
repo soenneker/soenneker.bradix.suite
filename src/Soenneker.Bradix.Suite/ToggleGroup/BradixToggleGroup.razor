@@ -145,13 +145,8 @@
             return;
         }
 
-        List<string> next = Values is not null ? BradixStringCollection.CopyValues(Values) : [.. _uncontrolledValues];
-
-        if (BradixStringCollection.ContainsOrdinal(next, value))
-            return;
-
-        next.Add(value);
-        await SetMultipleValues(next);
+        if (BradixStringCollection.WithAdded(Values ?? _uncontrolledValues, value) is { } next)
+            await SetMultipleValues(next);
     }
 
     internal async Task DeactivateItem(string value)
@@ -162,12 +157,8 @@
             return;
         }
 
-        List<string> next = Values is not null ? BradixStringCollection.CopyValues(Values) : [.. _uncontrolledValues];
-
-        if (!BradixStringCollection.RemoveAllOrdinal(next, value))
-            return;
-
-        await SetMultipleValues(next);
+        if (BradixStringCollection.Without(Values ?? _uncontrolledValues, value) is { } next)
+            await SetMultipleValues(next);
     }
 
     internal async Task HandleItemKeyDown(BradixToggleGroupItem item, KeyboardEventArgs args)

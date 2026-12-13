@@ -162,14 +162,23 @@
         if (key is not ("ArrowUp" or "ArrowDown" or "Home" or "End" or "PageUp" or "PageDown"))
             return false;
 
-        int enabledCount = CountEnabledItems(item, out int currentIndex);
-        if (enabledCount == 0 || currentIndex < 0)
+        if (item.IsDisabled || !_items.TryGet(item.TabStopId, out var registered) || !ReferenceEquals(registered, item))
             return false;
 
-        if (!BradixRovingFocusNavigator.TryGetTargetIndex(key, "vertical", ResolvedDirection, currentIndex, enabledCount, loop, out int targetIndex))
-            return false;
+        IBradixMenuRovingItem? target;
+        if (key is "Home" or "PageUp")
+            target = GetFirstEnabledItem();
+        else if (key is "End" or "PageDown")
+            target = GetLastEnabledItem();
+        else
+        {
+            int step = key == "ArrowDown" ? 1 : -1;
+            int index = _items.IndexOf(item.TabStopId);
+            target = FindEnabledFrom(index + step, step);
+            if (target is null && loop)
+                target = step > 0 ? GetFirstEnabledItem() : GetLastEnabledItem();
+        }
 
-        IBradixMenuRovingItem? target = GetEnabledItemAt(targetIndex);
         if (target is null)
             return false;
 
@@ -350,93 +359,25 @@
         return SetOpen(!CurrentOpen);
     }
 
-    private IBradixMenuRovingItem? GetFirstEnabledItem()
+    private IBradixMenuRovingItem? GetFirstEnabledItem() => FindEnabledFrom(0, 1);
+
+    private IBradixMenuRovingItem? GetLastEnabledItem() => FindEnabledFrom(_items.Count - 1, -1);
+
+    private IBradixMenuRovingItem? FindEnabledFrom(int index, int step)
     {
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (!entry.Value.IsDisabled)
-                return entry.Value;
-        }
+        for (; (uint)index < (uint)_items.Count; index += step)
+            if (_items.At(index) is { IsDisabled: false } item)
+                return item;
 
         return null;
-    }
-
-    private IBradixMenuRovingItem? GetLastEnabledItem()
-    {
-        IBradixMenuRovingItem? last = null;
-
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (!entry.Value.IsDisabled)
-                last = entry.Value;
-        }
-
-        return last;
     }
 
     private void EnsureCurrentTabStopId()
     {
-        if (CurrentTabStopId is not null && _items.TryGet(CurrentTabStopId, out IBradixMenuRovingItem current) &&
-            !current.IsDisabled && string.Equals(current.TabStopId, CurrentTabStopId, StringComparison.Ordinal))
+        if (CurrentTabStopId is not null && _items.TryGet(CurrentTabStopId, out var current) && !current.IsDisabled)
             return;
 
-        IBradixMenuRovingItem? first = null;
-
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (entry.Value.IsDisabled)
-                continue;
-
-            first ??= entry.Value;
-
-            if (CurrentTabStopId is not null && string.Equals(entry.Value.TabStopId, CurrentTabStopId, StringComparison.Ordinal))
-                return;
-        }
-
-        if (first is null)
-        {
-            CurrentTabStopId = null;
-            return;
-        }
-
-        CurrentTabStopId = first.TabStopId;
-    }
-
-    private int CountEnabledItems(IBradixMenuRovingItem? current, out int currentIndex)
-    {
-        currentIndex = -1;
-        var count = 0;
-
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (entry.Value.IsDisabled)
-                continue;
-
-            if (ReferenceEquals(entry.Value, current))
-                currentIndex = count;
-
-            count++;
-        }
-
-        return count;
-    }
-
-    private IBradixMenuRovingItem? GetEnabledItemAt(int targetIndex)
-    {
-        var index = 0;
-
-        foreach (KeyValuePair<string, IBradixMenuRovingItem> entry in _items)
-        {
-            if (entry.Value.IsDisabled)
-                continue;
-
-            if (index == targetIndex)
-                return entry.Value;
-
-            index++;
-        }
-
-        return null;
+        CurrentTabStopId = GetFirstEnabledItem()?.TabStopId;
     }
 
     private IBradixMenuRovingItem? FindNextTypeaheadItem(string search, IBradixMenuRovingItem? currentItem) =>

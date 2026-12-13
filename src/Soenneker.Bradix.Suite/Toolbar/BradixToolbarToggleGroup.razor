@@ -86,13 +86,8 @@
             return;
         }
 
-        List<string> next = IsMultipleControlled ? BradixStringCollection.CopyValues(Values) : [.. _uncontrolledValues];
-
-        if (BradixStringCollection.ContainsOrdinal(next, value))
-            return;
-
-        next.Add(value);
-        await SetMultipleValues(next);
+        if (BradixStringCollection.WithAdded(IsMultipleControlled ? Values ?? [] : _uncontrolledValues, value) is { } next)
+            await SetMultipleValues(next);
     }
 
     internal async Task DeactivateItem(string value)
@@ -103,12 +98,8 @@
             return;
         }
 
-        List<string> next = IsMultipleControlled ? BradixStringCollection.CopyValues(Values) : [.. _uncontrolledValues];
-
-        if (!BradixStringCollection.RemoveAllOrdinal(next, value))
-            return;
-
-        await SetMultipleValues(next);
+        if (BradixStringCollection.Without(IsMultipleControlled ? Values ?? [] : _uncontrolledValues, value) is { } next)
+            await SetMultipleValues(next);
     }
 
     private async Task SetSingleValue(string? value)

@@ -87,7 +87,7 @@
             return;
 
         _uncontrolledValue = DefaultValue;
-        _uncontrolledValues = CopyValues(DefaultValues);
+        _uncontrolledValues = BradixStringCollection.CopyValues(DefaultValues);
 
         _initialized.Value = true;
     }
@@ -98,7 +98,7 @@
             return string.Equals(Value ?? _uncontrolledValue, value, StringComparison.Ordinal);
 
         IReadOnlyCollection<string> values = Values ?? _uncontrolledValues;
-        return ContainsOrdinal(values, value);
+        return BradixStringCollection.ContainsOrdinal(values, value);
     }
 
     internal async Task OpenItem(string value)
@@ -109,15 +109,8 @@
             return;
         }
 
-        List<string> next = Values is not null
-            ? CopyValues(Values)
-            : [.. _uncontrolledValues];
-
-        if (!next.Contains(value))
-        {
-            next.Add(value);
+        if (BradixStringCollection.WithAdded(Values ?? _uncontrolledValues, value) is { } next)
             await SetMultipleValues(next);
-        }
     }
 
     internal async Task CloseItem(string value)
@@ -131,21 +124,8 @@
             return;
         }
 
-        List<string> next = Values is not null
-            ? CopyValues(Values)
-            : [.. _uncontrolledValues];
-
-        int removed = 0;
-        for (int index = 0; index < next.Count; index++)
-        {
-            if (string.Equals(next[index], value, StringComparison.Ordinal)) removed++;
-            else if (removed != 0) next[index - removed] = next[index];
-        }
-        if (removed != 0)
-        {
-            next.RemoveRange(next.Count - removed, removed);
+        if (BradixStringCollection.Without(Values ?? _uncontrolledValues, value) is { } next)
             await SetMultipleValues(next);
-        }
     }
 
     internal void RegisterTrigger(BradixAccordionTrigger trigger)
@@ -252,44 +232,5 @@
             await OnValuesChange.InvokeAsync(next);
 
         await NotifyStateChanged();
-    }
-
-    private static List<string> CopyValues(IEnumerable<string>? values)
-    {
-        if (values is null)
-            return [];
-
-        if (values is IReadOnlyCollection<string> readOnlyCollection)
-        {
-            List<string> result = new(readOnlyCollection.Count);
-
-            foreach (string value in readOnlyCollection)
-                result.Add(value);
-
-            return result;
-        }
-
-        if (values is ICollection<string> collection)
-        {
-            List<string> result = new(collection.Count);
-
-            foreach (string value in collection)
-                result.Add(value);
-
-            return result;
-        }
-
-        return [.. values];
-    }
-
-    private static bool ContainsOrdinal(IEnumerable<string> values, string value)
-    {
-        foreach (string candidate in values)
-        {
-            if (string.Equals(candidate, value, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 }
