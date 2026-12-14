@@ -6,6 +6,29 @@ namespace Soenneker.Bradix.Suite.Tests;
 public sealed class BradixOrderedDictionaryTests
 {
     [Test]
+    public async Task Indexed_collection_tracks_adjacent_moves_and_tail_edits()
+    {
+        var dictionary = new BradixOrderedDictionary<int, int>();
+        for (int i = 0; i < 128; i++) dictionary.Set(i, i);
+        _ = dictionary.IndexOf(-1);
+        _ = dictionary.IndexOf(127);
+
+        dictionary.SetAfter(4, 2, 2);
+        dictionary.SetBefore(3, 5, 5);
+        dictionary.SetBefore(127, 128, 128);
+        dictionary.Delete(125);
+        dictionary.DeleteAt(-1);
+
+        await Assert.That(dictionary.IndexOf(5)).IsEqualTo(2);
+        await Assert.That(dictionary.IndexOf(2)).IsEqualTo(5);
+        await Assert.That(dictionary.IndexOf(128)).IsEqualTo(126);
+        await Assert.That(dictionary.IndexOf(125)).IsEqualTo(-1);
+        await Assert.That(dictionary.IndexOf(127)).IsEqualTo(-1);
+        for (int i = 0; i < dictionary.Count; i++)
+            await Assert.That(dictionary.IndexOf(dictionary.KeyAt(i))).IsEqualTo(i);
+    }
+
+    [Test]
     public async Task Large_collection_preserves_positions_across_appends_moves_and_removals()
     {
         var dictionary = new BradixOrderedDictionary<int, int>();

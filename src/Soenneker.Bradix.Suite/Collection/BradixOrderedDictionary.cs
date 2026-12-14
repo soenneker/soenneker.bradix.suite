@@ -150,10 +150,21 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
             int previous = _positions is null ? _keys.IndexOf(key) : _positions[key];
             if (previous < position) position--;
             if (previous == position) return this;
-            _keys.RemoveAt(previous);
+
+            // Shift only the intervening keys, even for moves near the front of a long list.
+            Span<TKey> keys = CollectionsMarshal.AsSpan(_keys);
+            if (previous < position)
+                keys[(previous + 1)..(position + 1)].CopyTo(keys[previous..]);
+            else
+                keys[position..previous].CopyTo(keys[(position + 1)..]);
+            _keys[position] = key;
+            UpdatePositions(Math.Min(position, previous), Math.Max(position, previous));
         }
-        InvalidatePositions();
-        _keys.Insert(position, key);
+        else
+        {
+            _keys.Insert(position, key);
+            UpdatePositions(position, _keys.Count - 1);
+        }
         return this;
     }
 
@@ -169,10 +180,16 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
         if (removed)
         {
             if (_positions is null)
+            {
                 _keys.Remove(key);
+                _scannedPositions = 0;
+            }
             else
-                _keys.RemoveAt(_positions[key]);
-            InvalidatePositions();
+            {
+                _positions.Remove(key, out int position);
+                _keys.RemoveAt(position);
+                UpdatePositions(position, _keys.Count - 1);
+            }
         }
 
         return removed;
@@ -192,8 +209,9 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
         if (!_map.Remove(_keys[safeIndex]))
             return false;
 
-        InvalidatePositions();
+        _positions?.Remove(_keys[safeIndex]);
         _keys.RemoveAt(safeIndex);
+        UpdatePositions(safeIndex, _keys.Count - 1);
         return true;
     }
 
@@ -231,6 +249,19 @@ public sealed class BradixOrderedDictionary<TKey, TValue> : IEnumerable<KeyValue
             _positions = positions;
         }
         return _positions.TryGetValue(key, out int index) ? index : -1;
+    }
+
+    private void UpdatePositions(int first, int last)
+    {
+        // Keep local edits cheap. Defer a larger rebuild until lookups justify it again.
+        if (_positions is null || last - first >= 32 || _keys.Count < 32)
+        {
+            InvalidatePositions();
+            return;
+        }
+
+        for (int i = first; i <= last; i++)
+            _positions[_keys[i]] = i;
     }
 
     private void InvalidatePositions()
