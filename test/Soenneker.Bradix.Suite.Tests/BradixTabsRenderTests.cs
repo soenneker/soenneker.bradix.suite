@@ -49,7 +49,7 @@ public sealed class BradixTabsRenderTests : BunitContext
         }));
         var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id).ToArray();
         await Assert.That(ids.Distinct().Count()).IsEqualTo(3);
-        await Assert.That(ids.Any(id => id?.Any(char.IsWhiteSpace) == true)).IsFalse();
+        await Assert.That(ids.Any(id => id.Any(char.IsWhiteSpace))).IsFalse();
         var active = cut.Find("[role=tab][aria-selected=true]");
         await Assert.That(cut.Find("[role=tabpanel]").Id).IsEqualTo(active.GetAttribute("aria-controls"));
         cut.Render();
