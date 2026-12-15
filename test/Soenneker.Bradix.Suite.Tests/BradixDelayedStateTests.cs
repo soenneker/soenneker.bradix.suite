@@ -36,7 +36,7 @@ public sealed class BradixDelayedStateTests : BunitContext
         var cut = Render<BradixToast>(p => p.Add(c => c.Duration, int.MaxValue));
         await RunCanceledContinuation(cut.Instance, "RunCloseTimer", 10d);
         var open = typeof(BradixToast).GetProperty("CurrentOpen", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        await Assert.That(open.GetValue(cut.Instance)).IsEqualTo(true);
+        await Assert.That(open.GetValue(cut.Instance) is true).IsTrue();
     }
 
     [Test]

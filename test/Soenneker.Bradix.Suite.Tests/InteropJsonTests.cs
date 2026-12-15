@@ -56,11 +56,13 @@ public sealed class InteropJsonTests : BunitContext
     public async ValueTask Keyboard_callback_deserializes_browser_event_before_dispatch(CancellationToken cancellationToken)
     {
         BradixDelegatedKeyboardEvent? received = null;
-        var layer = new BradixDismissableLayer
+        var layer = new BradixDismissableLayer();
+        var parameters = new System.Collections.Generic.Dictionary<string, object?>
         {
-            OnEscapeKeyDownDetailed = EventCallback.Factory.Create<BradixEscapeKeyDownEventArgs>(this,
+            [nameof(BradixDismissableLayer.OnEscapeKeyDownDetailed)] = EventCallback.Factory.Create<BradixEscapeKeyDownEventArgs>(this,
                 args => received = args.OriginalEvent)
         };
+        Microsoft.AspNetCore.Components.ParameterView.FromDictionary(parameters).SetParameterProperties(layer);
         using var json = JsonDocument.Parse("""{"key":"Escape","ctrlKey":true,"ancestorIds":["dialog","root"]}""");
         await layer.HandleEscapeKeyDownFromJson(json.RootElement);
         await Assert.That(received!.Key).IsEqualTo("Escape");

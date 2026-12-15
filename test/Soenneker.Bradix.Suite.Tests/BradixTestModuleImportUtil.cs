@@ -23,14 +23,30 @@ internal sealed class BradixTestModuleImportUtil : IModuleImportUtil
     public ValueTask<ModuleImportItem> GetExternalModule(string url, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("Bradix tests use module references directly.");
 
-    public ValueTask<IJSObjectReference> GetContentModuleReference(string path, CancellationToken cancellationToken = default)
+    public async ValueTask<IJSObjectReference> GetContentModuleReference(string path, CancellationToken cancellationToken = default)
     {
-        return _jsRuntime.InvokeAsync<IJSObjectReference>("import", cancellationToken, BradixModulePath);
+        try
+        {
+            return await _jsRuntime.InvokeAsync<IJSObjectReference>("import", cancellationToken, BradixModulePath);
+        }
+        catch (Microsoft.JSInterop.JSException ex)
+        {
+            ex.Data["JSIdentifier"] = "import";
+            throw;
+        }
     }
 
-    public ValueTask<IJSObjectReference> GetExternalModuleReference(string url, CancellationToken cancellationToken = default)
+    public async ValueTask<IJSObjectReference> GetExternalModuleReference(string url, CancellationToken cancellationToken = default)
     {
-        return _jsRuntime.InvokeAsync<IJSObjectReference>("import", cancellationToken, BradixModulePath);
+        try
+        {
+            return await _jsRuntime.InvokeAsync<IJSObjectReference>("import", cancellationToken, BradixModulePath);
+        }
+        catch (Microsoft.JSInterop.JSException ex)
+        {
+            ex.Data["JSIdentifier"] = "import";
+            throw;
+        }
     }
 
     public ValueTask<bool> DisposeContentModule(string name)
