@@ -10,8 +10,13 @@
                         Id="slot-button"
                         Class="primitive__trigger"
                         Style="border: 1px solid currentColor; color: steelblue;"
+                        AdditionalAttributes="@_slotButtonAttributes"
                         ChildAttributes="@_buttonChildAttributes">
-                Child target wins duplicate attributes
+                <Slottable Context="target">
+                    @target
+                    <span role="status">Child clicks: @_childClicks. Slot clicks: @_slotClicks.</span>
+                </Slottable>
+                <ChildContent>Child target wins duplicate attributes</ChildContent>
             </BradixSlot>
     </section>
     </DemoExample>
@@ -24,6 +29,7 @@
     private IReadOnlyDictionary<string, object> _buttonChildAttributes => new Dictionary<string, object>
     {
         ["class"] = "slot-demo__child",
+        ["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, HandleChildClick),
         ["style"] = "color: var(--foreground); background: transparent;",
         ["type"] = "button",
         ["title"] = "child target title"

@@ -7,6 +7,10 @@
     [CascadingParameter] private BradixAnnounceProvider? Provider { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string Type { get; set; } = "polite";
+    [Parameter] public bool Atomic { get; set; }
+    [Parameter] public string? Relevant { get; set; }
+    [Parameter] public string? Role { get; set; }
+    [Parameter] public string? RegionIdentifier { get; set; }
     private BradixAnnounceProvider? _registeredProvider;
     private bool _pending;
 

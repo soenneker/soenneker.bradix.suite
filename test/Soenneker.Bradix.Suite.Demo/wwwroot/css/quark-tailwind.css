@@ -3340,10 +3340,6 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  .zoom-in-95 {
-    --tw-enter-scale: calc(95*1%);
-    --tw-enter-scale: .95;
-  }
   .\[--cell-radius\:var\(--radius-md\)\] {
     --cell-radius: var(--radius-md);
   }
@@ -3355,9 +3351,6 @@
   }
   .\[stroke-linejoin\:round\] {
     stroke-linejoin: round;
-  }
-  .fade-in {
-    --tw-enter-opacity: 0;
   }
   .not-last\:flex-1:not(:last-child) {
     flex: 1;

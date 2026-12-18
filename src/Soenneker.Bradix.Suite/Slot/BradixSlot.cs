@@ -32,7 +32,19 @@ public sealed partial class BradixSlot : BradixIdentifiableContentElement
     [Parameter]
     public IReadOnlyDictionary<string, object>? ChildAttributes { get; set; }
 
+    /// <summary>Places the merged element among siblings. Render the supplied fragment once at the desired position.</summary>
+    [Parameter]
+    public RenderFragment<RenderFragment>? Slottable { get; set; }
+
     protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        if (Slottable is null)
+            RenderTarget(builder);
+        else
+            builder.AddContent(0, Slottable(RenderTarget));
+    }
+
+    private void RenderTarget(RenderTreeBuilder builder)
     {
         if (string.IsNullOrWhiteSpace(ElementName))
             throw new InvalidOperationException("BradixSlot requires a non-empty ElementName.");

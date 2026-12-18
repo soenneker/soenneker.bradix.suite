@@ -47,6 +47,8 @@ public sealed class BradixBlazorIntegrationPlaywrightTests : BradixComponentPlay
         await Assertions.Expect(page.Locator("#city-errors")).ToBeEmptyAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Save city", Exact = true }).ClickAsync();
         await Assertions.Expect(page.Locator("#saved-city")).ToHaveTextAsync("Saved Paris.");
-        await Assertions.Expect(page.Locator("[aria-live=polite]")).ToHaveTextAsync("Saved Paris.");
+        ILocator announcement = page.Locator("[aria-live=polite][data-region=city-save]");
+        await Assertions.Expect(announcement).ToHaveAttributeAsync("aria-atomic", "true");
+        await Assertions.Expect(announcement).ToHaveTextAsync("Saved Paris.");
     }
 }

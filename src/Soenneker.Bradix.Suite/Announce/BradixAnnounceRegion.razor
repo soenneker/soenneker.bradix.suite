@@ -2,15 +2,30 @@
 @inherits ComponentBase
 @implements IDisposable
 
-<span role="@(Type == "assertive" ? "alert" : "status")" aria-live="@Type" aria-atomic="false"
-      style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-    @foreach (var entry in Provider.GetEntries(Type))
-    {
-        <span @key="entry.Key">@entry.Value</span>
-    }
-</span>
+@RenderRegion(null, null, false, null)
+
+@foreach (var group in Provider.GetEntries(Type)
+    .Select(entry => (entry.Key.RegionIdentifier, entry.Key.Role, entry.Key.Atomic, entry.Key.Relevant))
+    .Where(key => key != default).Distinct())
+{
+    @RenderRegion(group.RegionIdentifier, group.Role, group.Atomic, group.Relevant)
+}
 
 @code {
+    private RenderFragment RenderRegion(string? identifier, string? role, bool atomic, string? relevant) => @<span
+        @key="(Type, identifier, role, atomic, relevant)"
+        role="@(role ?? (Type == "assertive" ? "alert" : "status"))" aria-live="@Type"
+        aria-atomic="@(atomic ? "true" : "false")" aria-relevant="@relevant" data-region="@identifier"
+        style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+        @foreach (var entry in Provider.GetEntries(Type))
+        {
+            if ((entry.Key.RegionIdentifier, entry.Key.Role, entry.Key.Atomic, entry.Key.Relevant) == (identifier, role, atomic, relevant))
+            {
+                <span @key="entry.Key">@entry.Value</span>
+            }
+        }
+    </span>;
+
     [CascadingParameter] private BradixAnnounceProvider Provider { get; set; } = null!;
     [Parameter] public string Type { get; set; } = "polite";
     private bool _disposed;

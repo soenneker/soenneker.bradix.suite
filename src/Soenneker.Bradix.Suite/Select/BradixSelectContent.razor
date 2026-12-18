@@ -250,6 +250,7 @@ else
         }
         else
         {
+            _placedSide = _placedAlign = null;
             _didFocusOpenItem.Value = false;
             _pendingOpenAutoFocus.Value = false;
             _openLayoutPassQueued.Value = false;
@@ -558,7 +559,7 @@ else
     {
         _placedSide = args.Side;
         _placedAlign = args.Align;
-        return Task.CompletedTask;
+        return Select?.CurrentOpen == true ? ApplyOpenAutoFocus() : Task.CompletedTask;
     }
 
     private Task HandleFocusOutside(BradixFocusOutsideEventArgs args)
@@ -832,6 +833,10 @@ else
             return;
 
         if (_didFocusOpenItem.Value || !_hasContentElement.Value || Select is null)
+            return;
+
+        // A popper is hidden until placement. Focusing a hidden option leaves focus on the document.
+        if (!UseItemAlignedPosition && _placedSide is null)
             return;
 
         if (Select.GetSelectedOrFirstEnabledItem() is null)

@@ -10,4 +10,15 @@ public interface IBradixAnnounce
 
     /// <summary>The live-region priority: polite (default), assertive, or off.</summary>
     string Type { get; set; }
+    /// <summary>Announce the entire region when an entry changes.</summary>
+    bool Atomic { get; set; }
+
+    /// <summary>Changes to announce, such as additions or text.</summary>
+    string? Relevant { get; set; }
+
+    /// <summary>ARIA role for the announcement region.</summary>
+    string? Role { get; set; }
+
+    /// <summary>Groups announcements with matching settings into a distinct region.</summary>
+    string? RegionIdentifier { get; set; }
 }

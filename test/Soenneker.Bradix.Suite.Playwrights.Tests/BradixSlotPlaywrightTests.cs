@@ -21,6 +21,8 @@ public sealed class BradixSlotPlaywrightTests : BradixComponentPlaywrightTest
         await page.OpenDemoPage(BaseUrl, DemoPageSpecs.Get("/slots"));
 
         ILocator button = page.Locator("#slot-button");
+        await button.PressAsync("Enter");
+        await Assertions.Expect(page.Locator("#slot-button + [role=status]")).ToHaveTextAsync("Child clicks: 1. Slot clicks: 1.");
 
         await Assertions.Expect(button).ToHaveAttributeAsync("title", "child target title");
         await Assertions.Expect(button).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("slot-demo__child"));
