@@ -15,7 +15,7 @@
     private readonly Dictionary<BradixAnnounce, RenderFragment> _assertive = new();
     internal event Action? Changed;
 
-    internal IEnumerable<KeyValuePair<BradixAnnounce, RenderFragment>> GetEntries(string type)
+    internal Dictionary<BradixAnnounce, RenderFragment> GetEntries(string type)
         => type == "assertive" ? _assertive : _polite;
 
     internal void Publish(BradixAnnounce source, string type, RenderFragment? content)

@@ -4,11 +4,16 @@
 
 @RenderRegion(null, null, false, null)
 
-@foreach (var group in Provider.GetEntries(Type)
-    .Select(entry => (entry.Key.RegionIdentifier, entry.Key.Role, entry.Key.Atomic, entry.Key.Relevant))
-    .Where(key => key != default).Distinct())
+@{
+    HashSet<(string?, string?, bool, string?)>? groups = null;
+}
+@foreach (var entry in Provider.GetEntries(Type))
 {
-    @RenderRegion(group.RegionIdentifier, group.Role, group.Atomic, group.Relevant)
+    var group = (entry.Key.RegionIdentifier, entry.Key.Role, entry.Key.Atomic, entry.Key.Relevant);
+    if (group != default && (groups ??= new()).Add(group))
+    {
+        @RenderRegion(group.RegionIdentifier, group.Role, group.Atomic, group.Relevant)
+    }
 }
 
 @code {
