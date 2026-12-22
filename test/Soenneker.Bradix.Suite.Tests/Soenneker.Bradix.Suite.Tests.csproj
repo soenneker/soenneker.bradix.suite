@@ -30,7 +30,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Soenneker.Utils.Test" Version="11.0.352" />
-        <PackageReference Include="Soenneker.Blazor.MockJsRuntime" Version="11.0.373" />
+        <PackageReference Include="Soenneker.Blazor.MockJsRuntime" Version="11.0.374" />
     </ItemGroup>
   <ItemGroup>
   </ItemGroup>
