@@ -40,7 +40,7 @@
         <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1980" GeneratePathProperty="true" Condition="'$(UseLocalQuarkProject)' != 'true'" />
         <ProjectReference Include="$(LocalQuarkProject)" Condition="'$(UseLocalQuarkProject)' == 'true'" />
         <PackageReference Include="Soenneker.Quark.Gen.Tailwind" Version="11.0.446" PrivateAssets="all" />
-        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.436" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Quark.Gen.Tailwind.Manifest" Version="11.0.437" PrivateAssets="all" />
         <PackageReference Include="Soenneker.Quark.Gen.Themes" Version="11.0.407" PrivateAssets="all" />
     </ItemGroup>
 
