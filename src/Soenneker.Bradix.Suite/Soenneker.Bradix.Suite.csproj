@@ -54,8 +54,8 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
-        <PackageReference Include="Soenneker.Blazor.Interops.Floating" Version="11.0.277" />
-        <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.200" Condition="'$(UseLocalLeptonProject)' != 'true'" />
+        <PackageReference Include="Soenneker.Blazor.Interops.Floating" Version="11.0.278" />
+        <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.201" Condition="'$(UseLocalLeptonProject)' != 'true'" />
         <PackageReference Include="Soenneker.Blazor.Extensions.EventCallback" Version="11.0.483" />
     </ItemGroup>
     <ItemGroup Condition="'$(UseLocalLeptonProject)' == 'true'">
